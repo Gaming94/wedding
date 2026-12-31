@@ -89,6 +89,45 @@ button { font: inherit; }
   color: #e6d7ee;
   font-size: .95rem;
 }
+.cover-countdown {
+  margin-top: 1.15rem;
+  padding: .85rem 1rem;
+  border-radius: .95rem;
+  border: 1px solid rgba(244, 213, 160, .3);
+  background: rgba(244, 213, 160, .07);
+}
+.cover-lock-label {
+  color: rgba(255, 251, 244, .82);
+  font-size: .8rem;
+  line-height: 1.45;
+  word-break: keep-all;
+}
+.cover-timer {
+  margin-top: .4rem;
+  color: var(--gold);
+  font: 700 1.25rem/1.2 var(--sans);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .04em;
+}
+.cover-card.is-locked .button-gold {
+  background: rgba(255, 251, 244, .12);
+  border-color: rgba(244, 213, 160, .35);
+  color: rgba(244, 213, 160, .72);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+.cover-card.is-locked .button-gold:hover { transform: none; }
+.cover-card.is-locked .cover-silent {
+  opacity: .42;
+  cursor: not-allowed;
+}
+.wax-seal.is-shaking { animation: seal-shake .42s ease; }
+@keyframes seal-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px) rotate(-5deg); }
+  45% { transform: translateX(6px) rotate(5deg); }
+  70% { transform: translateX(-4px) rotate(-3deg); }
+}
 .cover-hint {
   margin-top: 1.3rem;
   color: rgba(255, 251, 244, .72);

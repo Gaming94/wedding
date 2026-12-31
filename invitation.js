@@ -987,11 +987,16 @@ function setupBgm(config) {
   };
 }
 
-/* Opening Wax Seal Cover */
+/* Opening Wax Seal Cover (with optional KST unlock time) */
 function setupInviteCover(bgmController) {
   const cover = byId("invite-cover");
+  const coverCard = cover?.querySelector(".cover-card");
+  const waxSeal = cover?.querySelector(".wax-seal");
   const openBtn = byId("open-invite");
   const silentBtn = byId("open-invite-silent");
+  const countdownBox = byId("cover-countdown");
+  const lockLabel = byId("cover-lock-label");
+  const timerEl = byId("cover-timer");
   if (!cover || !openBtn) {
     bgmController.start();
     return;
@@ -999,7 +1004,72 @@ function setupInviteCover(bgmController) {
 
   document.body.classList.add("cover-locked");
 
+  const previewBypass = new URLSearchParams(window.location.search).get("preview") === "1";
+  const unlockAt = !previewBypass && wedding.openAt ? new Date(wedding.openAt) : null;
+  const unlockMs = unlockAt && !Number.isNaN(unlockAt.getTime()) ? unlockAt.getTime() : 0;
+  let lockTimerId = 0;
+
+  function formatRemaining(ms) {
+    const totalSec = Math.max(0, Math.ceil(ms / 1000));
+    const hours = Math.floor(totalSec / 3600);
+    const minutes = Math.floor((totalSec % 3600) / 60);
+    const seconds = totalSec % 60;
+    const pad = (n) => String(n).padStart(2, "0");
+    return `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
+  }
+
+  function isLocked() {
+    return unlockMs > 0 && Date.now() < unlockMs;
+  }
+
+  function updateLockState() {
+    if (!unlockMs) return;
+    const remaining = unlockMs - Date.now();
+    if (remaining > 0) {
+      coverCard?.classList.add("is-locked");
+      openBtn.setAttribute("aria-disabled", "true");
+      openBtn.textContent = "오후 11시에 열립니다 🔒";
+      silentBtn?.setAttribute("aria-disabled", "true");
+      if (countdownBox) countdownBox.hidden = false;
+      if (timerEl) timerEl.textContent = `${formatRemaining(remaining)} 남음`;
+    } else {
+      clearInterval(lockTimerId);
+      const wasLocked = coverCard?.classList.contains("is-locked");
+      coverCard?.classList.remove("is-locked");
+      openBtn.removeAttribute("aria-disabled");
+      openBtn.innerHTML = '초대장 열기 <span aria-hidden="true">✧</span>';
+      silentBtn?.removeAttribute("aria-disabled");
+      if (wasLocked && countdownBox && lockLabel && timerEl) {
+        countdownBox.hidden = false;
+        lockLabel.textContent = "기다리던 시간이 되었어요!";
+        timerEl.textContent = "지금 초대장을 열 수 있어요 ✧";
+        confetti.burst({
+          x: window.innerWidth * 0.5,
+          y: window.innerHeight * 0.42,
+          count: 36,
+          emojis: ["✧", "💍", "✨"],
+          colors: ["#f4d5a0", "#fffbf4", "#d9c2ea"],
+        });
+      }
+    }
+  }
+
+  function bounceLocked() {
+    if (waxSeal) {
+      waxSeal.classList.remove("is-shaking");
+      void waxSeal.offsetWidth;
+      waxSeal.classList.add("is-shaking");
+    }
+    const remaining = formatRemaining(unlockMs - Date.now());
+    announce(`아직 열리지 않았어요! 한국 시간 오후 11시에 열립니다 (${remaining} 남음)`);
+  }
+
   function closeCover({ withMusic }) {
+    if (isLocked()) {
+      bounceLocked();
+      return;
+    }
+    clearInterval(lockTimerId);
     cover.classList.add("is-opened");
     document.body.classList.remove("cover-locked");
     setTimeout(() => { cover.hidden = true; }, 700);
@@ -1015,6 +1085,11 @@ function setupInviteCover(bgmController) {
     } else {
       bgmController.markSilent();
     }
+  }
+
+  if (isLocked()) {
+    updateLockState();
+    lockTimerId = setInterval(updateLockState, 1000);
   }
 
   openBtn.addEventListener("click", () => closeCover({ withMusic: true }));

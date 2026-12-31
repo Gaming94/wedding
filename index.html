@@ -11,9 +11,9 @@
   <meta property="og:url" content="https://gaming94.github.io/wedding/">
   <meta property="og:image" content="https://gaming94.github.io/wedding/assets/%EB%91%90%EA%B7%BC%EB%91%90%EA%B7%BC%ED%83%80%EC%9A%B4_%EC%A4%91%EC%9A%94.webp">
   <title>카오르와 병철의 결혼식</title>
-  <link rel="stylesheet" href="./style.css?v=25">
-  <script src="./wedding.js?v=25" defer></script>
-  <script src="./invitation.js?v=25" defer></script>
+  <link rel="stylesheet" href="./style.css?v=26">
+  <script src="./wedding.js?v=26" defer></script>
+  <script src="./invitation.js?v=26" defer></script>
 </head>
 <body>
   <div class="invite-cover" id="invite-cover" role="dialog" aria-modal="true" aria-labelledby="cover-title">
@@ -22,7 +22,11 @@
       <div class="wax-seal" aria-hidden="true"><span>✧</span></div>
       <h2 class="cover-title" id="cover-title">카오르 <span class="ampersand">&amp;</span> 병철</h2>
       <p class="cover-sub" id="cover-schedule">1월 1일 · 에린</p>
-      <p class="cover-hint">초대장을 열면 왈츠 음악과 함께 이야기가 시작됩니다.</p>
+      <div class="cover-countdown" id="cover-countdown" hidden>
+        <p class="cover-lock-label" id="cover-lock-label">한국 시간 오후 11시에 초대장이 열립니다</p>
+        <p class="cover-timer" id="cover-timer" aria-live="off"></p>
+      </div>
+      <p class="cover-hint" id="cover-hint">초대장을 열면 왈츠 음악과 함께 이야기가 시작됩니다.</p>
       <div class="cover-actions">
         <button type="button" class="button button-gold" id="open-invite">초대장 열기 <span aria-hidden="true">✧</span></button>
         <button type="button" class="cover-silent" id="open-invite-silent">소리 없이 열기</button>

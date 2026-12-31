@@ -367,6 +367,8 @@ window.WEDDING = {
     title: "The Town's Grand Waltz",
     volume: 0.45,
   },
+  // 한국 시간 기준 이 시각 이전에는 초대장 열기 버튼이 잠깁니다. 비워두면 바로 열립니다.
+  openAt: "2027-01-01T23:00:00+09:00",
   invitation: "",
   rsvpUrl: "",
 };
