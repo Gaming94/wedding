@@ -20,7 +20,7 @@ window.WEDDING = {
   },
   profiles: [
     {
-      role: "BRIDE · 신부",
+      role: "GROOM · 신랑",
       name: "카오르",
       title: "페리 사냥꾼",
       quote: "“벼처이 머처이 · 당신 내가 미행했어요”",
@@ -31,7 +31,7 @@ window.WEDDING = {
       ],
     },
     {
-      role: "GROOM · 신랑",
+      role: "BRIDE · 신부",
       name: "병철",
       title: "페리 사냥꾼 · 눈사람 화백",
       quote: "“고기 · ?중간에”",
@@ -172,7 +172,7 @@ window.WEDDING = {
       comment: "진지한 붓터치와 당근 코, 그리고 옆에 살짝 덧붙인 엎드린 눈사람까지 완벽한 명작.",
       src: "./assets/병철이 그린 낙서.webp",
       alt: "병철이 그린 빨간 목도리의 눈사람 그림",
-      caption: "신랑 병철 화백의 대표작 — 빨간 목도리의 눈사람",
+      caption: "신부 병철 화백의 대표작 — 빨간 목도리의 눈사람",
       width: 928,
       height: 852,
     },
@@ -181,10 +181,10 @@ window.WEDDING = {
     eyebrow: "BANQUET · 피로연 안내",
     title: "오늘의 피로연",
     dish: "철이 셰프 특선 수제 김밥",
-    subtitle: "예식 후 이어지는 피로연에서는 신랑이 직접 말아 올린 정성 가득한 수제 김밥을 대접합니다.",
+    subtitle: "예식 후 이어지는 피로연에서는 신부가 직접 말아 올린 정성 가득한 수제 김밥을 대접합니다.",
     courses: [
       { label: "MENU", text: "참치김밥 · 햄계란김밥 2종 모둠" },
-      { label: "CHEF", text: "신랑 병철 (직접 말아 올린 수제)" },
+      { label: "CHEF", text: "신부 병철 (직접 말아 올린 수제)" },
       { label: "PRICE", text: "축하의 마음 한 숟가락" },
     ],
     note: "※ 한 점씩 사이좋게 나눠 드세요. 계란과 단무지까지 알차게 채웠습니다.",
