@@ -111,9 +111,9 @@ h2 {
 }
 .pill:hover, .primary { background: var(--olive); color: var(--paper); }
 .primary:hover { background: var(--ink); }
-.gallery { border-top: 1px solid var(--line); }
-.gallery-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .9rem; margin-top: 1.5rem; }
-.gallery-grid img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+.gallery:not([hidden]) + .details { border-top: 1px solid var(--line); }
+.gallery-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); align-items: start; gap: 1.15rem; margin-top: 1.5rem; }
+.gallery-grid img { display: block; width: 100%; height: auto; }
 .gallery-grid a { display: block; }
 .site-footer { display: grid; justify-items: center; gap: 1.3rem; padding: 3rem 1rem; background: var(--panel); text-align: center; }
 .site-footer p { color: var(--olive); font: 600 1rem/1.6 var(--serif); word-break: keep-all; }

@@ -18,8 +18,8 @@
     <a class="wordmark" href="#top">우리의 결혼식</a>
     <nav aria-label="청첩장 메뉴">
       <a href="#invitation">초대의 글</a>
-      <a href="#details">예식 안내</a>
       <a href="#gallery" id="gallery-link" hidden>사진</a>
+      <a href="#details">예식 안내</a>
     </nav>
   </header>
 
@@ -45,6 +45,11 @@
       </div>
     </section>
 
+    <section class="gallery" id="gallery" aria-labelledby="gallery-heading" hidden>
+      <h2 id="gallery-heading">우리의 파티 초대장</h2>
+      <div class="gallery-grid" id="photos"></div>
+    </section>
+
     <section class="details" id="details" aria-labelledby="details-heading">
       <h2 id="details-heading">예식 안내</h2>
       <div class="detail-grid">
@@ -67,11 +72,6 @@
       </div>
       <p class="travel" id="travel" hidden></p>
       <a class="pill primary" id="rsvp" target="_blank" rel="noopener noreferrer" hidden>참석 여부 전하기 ↗</a>
-    </section>
-
-    <section class="gallery" id="gallery" aria-labelledby="gallery-heading" hidden>
-      <h2 id="gallery-heading">우리의 사진</h2>
-      <div class="gallery-grid" id="photos"></div>
     </section>
   </main>
 

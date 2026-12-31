@@ -134,6 +134,10 @@ for (const photo of wedding.photos ?? []) {
   img.src = photo.src;
   img.alt = photo.alt || "웨딩 사진 크게 보기";
   img.loading = "lazy";
+  if (photo.width && photo.height) {
+    img.width = photo.width;
+    img.height = photo.height;
+  }
   link.append(img);
   byId("photos").append(link);
 }
