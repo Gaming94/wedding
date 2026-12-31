@@ -398,6 +398,11 @@ h3 { font: 600 clamp(1.22rem, 2vw, 1.55rem)/1.35 var(--serif); letter-spacing: -
   border-color: rgba(84, 179, 162, .42);
   color: #216358;
 }
+.album-whisper[data-theme="spire"] {
+  background: rgba(253, 242, 244, .92);
+  border-color: rgba(196, 102, 124, .42);
+  color: #7d2c42;
+}
 @keyframes whisper-in {
   from { opacity: 0; transform: translateY(-4px); }
   to { opacity: 1; transform: none; }
@@ -443,6 +448,13 @@ h3 { font: 600 clamp(1.22rem, 2vw, 1.55rem)/1.35 var(--serif); letter-spacing: -
   color: #c8f7ec;
   box-shadow: 0 4px 14px rgba(64, 165, 148, .22);
 }
+.album-filter-secret[data-theme="spire"][aria-pressed="true"] {
+  background: linear-gradient(135deg, #321826, #5c2238);
+  border-style: solid;
+  border-color: #e2879d;
+  color: #ffdce5;
+  box-shadow: 0 4px 14px rgba(176, 72, 102, .24);
+}
 .album-grid .photo-link { aspect-ratio: 4 / 3; border-radius: .8rem; background: #222341; }
 .photo-link { display: block; overflow: hidden; color: inherit; border-radius: .6rem; transition: transform .22s ease, box-shadow .22s ease; }
 .photo-link img { display: block; width: 100%; height: auto; }
@@ -459,8 +471,8 @@ h3 { font: 600 clamp(1.22rem, 2vw, 1.55rem)/1.35 var(--serif); letter-spacing: -
 .museum-sub { margin-top: .55rem; color: var(--muted); font-size: .92rem; line-height: 1.65; word-break: keep-all; }
 .museum-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(1.2rem, 3.5vw, 2.2rem);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17.5rem), 1fr));
+  gap: clamp(1rem, 2.6vw, 1.6rem);
   margin-top: 1.8rem;
 }
 .museum-grid.is-single {
@@ -483,8 +495,8 @@ h3 { font: 600 clamp(1.22rem, 2vw, 1.55rem)/1.35 var(--serif); letter-spacing: -
   background: linear-gradient(145deg, #f3ece2, #ffffff);
   border: 1px solid #d9cbb8;
 }
-.exhibit-frame .photo-link { aspect-ratio: 4 / 3; background: #1d2038; border-radius: .5rem; }
-.exhibit-frame img { height: 100%; object-fit: cover; }
+.exhibit-frame .photo-link { aspect-ratio: 4 / 3; background: #fbf8f3; border-radius: .5rem; }
+.exhibit-frame img { height: 100%; object-fit: contain; }
 .exhibit-plaque {
   padding: .9rem 1rem;
   border-left: 3px solid var(--accent);

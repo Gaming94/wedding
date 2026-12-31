@@ -587,15 +587,18 @@ if (primaryAlbums.length || secretAlbums.length) {
       secretPanel.hidden = false;
 
       const rect = event.currentTarget.getBoundingClientRect();
-      const isAmber = album.theme === "amber";
+      const burstThemes = {
+        amber: { emojis: ["✧", "🌟", "💛"], colors: ["#f6c77a", "#fff3d6", "#e8b366"] },
+        sky: { emojis: ["✧", "☂️", "🩵"], colors: ["#7ce8d0", "#c4f7ec", "#8ecae6"] },
+        spire: { emojis: ["✧", "🃏", "❤️"], colors: ["#e2879d", "#ffdce5", "#f4d5a0"] },
+      };
+      const burstStyle = burstThemes[album.theme] || burstThemes.amber;
       confetti.burst({
         x: event.clientX || (rect.left + rect.width / 2),
         y: event.clientY || (rect.top + rect.height / 2),
         count: 26,
-        emojis: isAmber ? ["✧", "🌟", "💛"] : ["✧", "☂️", "🩵"],
-        colors: isAmber
-          ? ["#f6c77a", "#fff3d6", "#e8b366"]
-          : ["#7ce8d0", "#c4f7ec", "#8ecae6"],
+        emojis: burstStyle.emojis,
+        colors: burstStyle.colors,
       });
     }
 
