@@ -720,6 +720,20 @@ if (wedding.groupShots?.photos?.length) {
   byId("group-shots").hidden = false;
 }
 
+/* Bride's Speech Finale Video (신부의 고마움의 한마디) */
+if (wedding.brideThanks?.video) {
+  const t = wedding.brideThanks;
+  showText("bride-thanks-eyebrow", t.eyebrow);
+  showText("bride-thanks-heading", t.title);
+  showText("bride-thanks-sub", t.subtitle);
+  const video = byId("bride-thanks-video");
+  if (video) {
+    video.muted = true;
+    video.src = t.video;
+  }
+  byId("bride-thanks").hidden = false;
+}
+
 /* Video Section (opened by default; muted so web BGM keeps playing) */
 if (wedding.video) {
   const section = byId("video-section");
