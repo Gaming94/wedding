@@ -11,9 +11,9 @@
   <meta property="og:url" content="https://gaming94.github.io/wedding/">
   <meta property="og:image" content="https://gaming94.github.io/wedding/assets/%EB%91%90%EA%B7%BC%EB%91%90%EA%B7%BC%ED%83%80%EC%9A%B4_%EC%A4%91%EC%9A%94.webp">
   <title>카오르와 병철의 결혼식</title>
-  <link rel="stylesheet" href="./style.css?v=8">
-  <script src="./wedding.js?v=8" defer></script>
-  <script src="./invitation.js?v=8" defer></script>
+  <link rel="stylesheet" href="./style.css?v=9">
+  <script src="./wedding.js?v=9" defer></script>
+  <script src="./invitation.js?v=9" defer></script>
 </head>
 <body>
   <div class="invite-cover" id="invite-cover" role="dialog" aria-modal="true" aria-labelledby="cover-title">
@@ -108,10 +108,13 @@
         <div class="archive" id="albums" aria-labelledby="album-heading" data-reveal hidden>
           <h3 id="album-heading">게임별 사진첩</h3>
           <div class="album-filters" id="album-filters" role="group" aria-label="게임 선택"></div>
-          <p class="album-whisper" id="album-whisper" hidden></p>
           <div class="album-grid" id="album-photos" aria-label="게임 사진" role="group"></div>
           <div class="album-secret-bar" id="album-secret-bar" hidden>
             <div class="album-filters album-filters-secret" id="album-secret-filters" role="group" aria-label="또 다른 게임 선택"></div>
+            <div class="album-secret-panel" id="album-secret-panel" hidden>
+              <p class="album-whisper" id="album-whisper" hidden></p>
+              <div class="album-grid is-secret-view" id="album-secret-photos" aria-label="또 다른 게임 사진" role="group"></div>
+            </div>
           </div>
         </div>
 

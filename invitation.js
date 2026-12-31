@@ -515,52 +515,77 @@ if (wedding.photos?.length) {
 /* Shared Game Albums + Subtle Lower Row (제2의 나라, 스카이) */
 const primaryAlbums = (wedding.albums ?? []).filter((album) => album.files?.length);
 const secretAlbums = (wedding.secretAlbums ?? []).filter((album) => album.files?.length);
-const allAlbums = [
-  ...primaryAlbums.map((album) => ({ ...album, isSecret: false })),
-  ...secretAlbums.map((album) => ({ ...album, isSecret: true })),
-];
 
-if (allAlbums.length) {
+if (primaryAlbums.length || secretAlbums.length) {
   const albumGrid = byId("album-photos");
-  const albumWhisper = byId("album-whisper");
   const mainFiltersWrap = byId("album-filters");
-  const secretBar = byId("album-secret-bar");
-  const secretFiltersWrap = byId("album-secret-filters");
-  const buttons = [];
-
-  allAlbums.forEach((album, index) => {
+  const mainButtons = primaryAlbums.map((album, index) => {
     const button = document.createElement("button");
     button.type = "button";
-    button.className = album.isSecret ? "album-filter album-filter-secret" : "album-filter";
-    if (album.theme) button.dataset.theme = album.theme;
+    button.className = "album-filter";
     button.textContent = `${album.name} (${album.files.length})`;
     button.setAttribute("aria-controls", "album-photos");
-    button.addEventListener("click", (event) => selectAlbum(index, event));
-    buttons.push(button);
-    if (album.isSecret) secretFiltersWrap.append(button);
-    else mainFiltersWrap.append(button);
+    button.addEventListener("click", () => selectPrimaryAlbum(index));
+    return button;
   });
 
-  if (secretAlbums.length) secretBar.hidden = false;
-
-  function selectAlbum(index, event) {
-    const album = allAlbums[index];
-    buttons.forEach((btn, btnIndex) => btn.setAttribute("aria-pressed", String(index === btnIndex)));
+  function selectPrimaryAlbum(index) {
+    const album = primaryAlbums[index];
+    if (!album) return;
+    mainButtons.forEach((btn, btnIndex) => btn.setAttribute("aria-pressed", String(index === btnIndex)));
     albumGrid.setAttribute("aria-label", `${album.name} 사진`);
-    albumGrid.classList.toggle("is-secret-view", Boolean(album.isSecret));
     renderPhotos(albumGrid, normalizeFiles(album.name, album.files));
+  }
 
-    if (album.whisper) {
-      albumWhisper.textContent = album.whisper;
-      albumWhisper.dataset.theme = album.theme || "";
-      albumWhisper.hidden = false;
-    } else {
-      albumWhisper.hidden = true;
-      albumWhisper.textContent = "";
-      albumWhisper.dataset.theme = "";
-    }
+  if (mainButtons.length) {
+    mainFiltersWrap.append(...mainButtons);
+    selectPrimaryAlbum(0);
+  }
 
-    if (album.isSecret && event) {
+  if (secretAlbums.length) {
+    const secretBar = byId("album-secret-bar");
+    const secretFiltersWrap = byId("album-secret-filters");
+    const secretPanel = byId("album-secret-panel");
+    const secretPhotos = byId("album-secret-photos");
+    const albumWhisper = byId("album-whisper");
+    let activeSecretIndex = -1;
+
+    const secretButtons = secretAlbums.map((album, index) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "album-filter album-filter-secret";
+      if (album.theme) button.dataset.theme = album.theme;
+      button.textContent = `${album.name} (${album.files.length})`;
+      button.setAttribute("aria-pressed", "false");
+      button.setAttribute("aria-controls", "album-secret-photos");
+      button.addEventListener("click", (event) => toggleSecretAlbum(index, event));
+      return button;
+    });
+
+    function toggleSecretAlbum(index, event) {
+      if (activeSecretIndex === index) {
+        activeSecretIndex = -1;
+        secretButtons.forEach((btn) => btn.setAttribute("aria-pressed", "false"));
+        secretPanel.hidden = true;
+        return;
+      }
+
+      activeSecretIndex = index;
+      const album = secretAlbums[index];
+      secretButtons.forEach((btn, btnIndex) => btn.setAttribute("aria-pressed", String(index === btnIndex)));
+      secretPhotos.setAttribute("aria-label", `${album.name} 사진`);
+      renderPhotos(secretPhotos, normalizeFiles(album.name, album.files));
+
+      if (album.whisper) {
+        albumWhisper.textContent = album.whisper;
+        albumWhisper.dataset.theme = album.theme || "";
+        albumWhisper.hidden = false;
+      } else {
+        albumWhisper.hidden = true;
+      }
+
+      secretPanel.hidden = false;
+
       const rect = event.currentTarget.getBoundingClientRect();
       const isAmber = album.theme === "amber";
       confetti.burst({
@@ -572,14 +597,12 @@ if (allAlbums.length) {
           ? ["#f6c77a", "#fff3d6", "#e8b366"]
           : ["#7ce8d0", "#c4f7ec", "#8ecae6"],
       });
-      const albumsTop = byId("albums")?.getBoundingClientRect().top ?? 0;
-      if (albumsTop < 0) {
-        byId("albums").scrollIntoView({ behavior: prefersReducedMotion ? "auto" : "smooth", block: "start" });
-      }
     }
+
+    secretFiltersWrap.append(...secretButtons);
+    secretBar.hidden = false;
   }
 
-  selectAlbum(0);
   byId("albums").hidden = false;
 }
 
