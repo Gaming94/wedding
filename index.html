@@ -3,82 +3,140 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f7f4ed">
-  <meta name="description" content="소중한 분들을 저희의 결혼식에 초대합니다.">
+  <meta name="theme-color" content="#151b34">
+  <meta name="description" content="1월 1일, 에린에서 열리는 카오르와 병철의 결혼식에 초대합니다.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="카오르 · 병철의 결혼식">
-  <meta property="og:description" content="소중한 분들을 저희의 결혼식에 초대합니다.">
-  <title>카오르 · 병철의 결혼식</title>
-  <link rel="stylesheet" href="./style.css?v=2">
-  <script src="./wedding.js?v=2" defer></script>
-  <script src="./invitation.js?v=2" defer></script>
+  <meta property="og:title" content="카오르와 병철의 결혼식">
+  <meta property="og:description" content="1월 1일, 에린에서 만나요. 두 사람의 첫 만남과 함께한 순간들을 담았습니다.">
+  <meta property="og:url" content="https://gaming94.github.io/wedding/">
+  <meta property="og:image" content="https://gaming94.github.io/wedding/assets/%EB%91%90%EA%B7%BC%EB%91%90%EA%B7%BC%ED%83%80%EC%9A%B4_%EC%A4%91%EC%9A%94.webp">
+  <title>카오르와 병철의 결혼식</title>
+  <link rel="stylesheet" href="./style.css?v=3">
+  <script src="./wedding.js?v=3" defer></script>
+  <script src="./invitation.js?v=3" defer></script>
 </head>
 <body>
-  <header class="site-header">
-    <a class="wordmark" href="#top">우리의 결혼식</a>
-    <nav aria-label="청첩장 메뉴">
-      <a href="#invitation">초대의 글</a>
-      <a href="#gallery" id="gallery-link" hidden>사진</a>
-      <a href="#details">예식 안내</a>
-    </nav>
-  </header>
+  <div class="night" id="top">
+    <header class="site-header wrap">
+      <a class="wordmark" href="#top"><span aria-hidden="true">✧</span> 우리의 결혼식</a>
+      <nav aria-label="청첩장 메뉴">
+        <a href="#first-meet">첫 만남</a>
+        <a href="#gallery">사진</a>
+        <a href="#details">예식 안내</a>
+      </nav>
+    </header>
 
-  <main id="top">
-    <section class="hero" aria-labelledby="heading">
+    <section class="hero wrap" aria-labelledby="heading">
       <div class="hero-copy">
-        <h1 id="heading">우리,<br>결혼합니다.</h1>
-        <div class="hero-meta">
-          <p class="couple" id="couple" hidden></p>
-          <p class="hero-schedule" id="hero-schedule" hidden></p>
-        </div>
-        <a class="hero-link" href="#details">예식 안내 보기 <span aria-hidden="true">↓</span></a>
+        <p class="hero-intro">결혼식에 초대합니다</p>
+        <h1 id="heading">
+          <span id="first-name">카오르</span>
+          <span class="hero-second"><span class="ampersand">&amp;</span> <span id="second-name">병철</span></span>
+        </h1>
+        <p class="hero-schedule" id="hero-schedule">1월 1일 · 에린</p>
+        <a class="button button-light" href="#details">예식 안내 <span aria-hidden="true">↓</span></a>
       </div>
-      <figure class="hero-frame">
-        <img id="hero-image" src="./assets/cover.webp" alt="흰 꽃다발과 나란히 놓인 결혼반지" width="1120" height="1400" fetchpriority="high">
+      <figure class="hero-figure">
+        <span class="hero-star" aria-hidden="true">✧</span>
+        <img id="hero-image" src="./assets/두근두근타운_중요.webp" alt="달빛 아래 손을 잡고 나란히 선 카오르와 병철" width="933" height="679" fetchpriority="high">
       </figure>
     </section>
+  </div>
 
-    <section class="invitation" id="invitation" aria-labelledby="invitation-heading">
-      <div class="invitation-copy">
-        <h2 id="invitation-heading">소중한 분들을 초대합니다</h2>
-        <p id="invitation-message">함께 보내는 하루하루가 좋아<br>앞으로도 서로의 곁에서 살아가려 합니다.<br><br>저희 두 사람이 부부가 되는 날,<br>소중한 분들과 그 기쁨을 나누고 싶습니다.</p>
+  <main>
+    <section class="invitation wrap" id="invitation" aria-labelledby="invitation-heading">
+      <span class="ornament" aria-hidden="true">✧</span>
+      <h2 id="invitation-heading">함께라서 좋았던 날들</h2>
+      <p id="invitation-message">함께 게임을 하며 웃었던 순간들을 모아<br>저희의 청첩장에 담았습니다.<br><br>앞으로도 서로의 곁에서 추억을 하나씩 만들어 가려 해요.<br>저희 두 사람의 결혼식에 함께해 주세요.</p>
+    </section>
+
+    <section class="first-meet wrap" id="first-meet" aria-labelledby="first-meet-heading">
+      <div class="first-copy">
+        <h2 id="first-meet-heading">우리의 첫 만남</h2>
+        <p>에린에서 만난 날의 한 장면과<br>메시지에 남은 두 사람의 인사.</p>
+      </div>
+      <div class="memory-frame" id="first-photo"></div>
+      <div class="chat-frame" id="first-chat"></div>
+    </section>
+
+    <section class="memories" id="gallery" aria-labelledby="gallery-heading">
+      <div class="wrap">
+        <div class="section-heading">
+          <span class="ornament" aria-hidden="true">✧</span>
+          <h2 id="gallery-heading">우리가 함께한 세계</h2>
+        </div>
+
+        <div class="party" id="party" hidden>
+          <h3>우리의 파티 초대장</h3>
+          <div class="party-grid" id="party-photos"></div>
+        </div>
+
+        <div class="archive" id="albums" aria-labelledby="album-heading" hidden>
+          <h3 id="album-heading">게임별 사진첩</h3>
+          <div class="album-filters" id="album-filters" role="group" aria-label="게임 선택"></div>
+          <div class="album-grid" id="album-photos" aria-label="게임 사진" role="group"></div>
+        </div>
+
+        <div class="extras">
+          <div class="keepsake" id="keepsake" hidden>
+            <h3>병철이 그린 낙서</h3>
+            <div id="keepsake-image"></div>
+          </div>
+          <details class="video" id="video-section" hidden>
+            <summary>마비노기 모바일 추억 영상</summary>
+            <video id="memory-video" controls playsinline preload="none" aria-label="마비노기 모바일 추억 영상"></video>
+          </details>
+        </div>
       </div>
     </section>
 
-    <section class="gallery" id="gallery" aria-labelledby="gallery-heading" hidden>
-      <h2 id="gallery-heading">우리의 파티 초대장</h2>
-      <div class="gallery-grid" id="photos"></div>
-    </section>
-
-    <section class="details" id="details" aria-labelledby="details-heading">
-      <h2 id="details-heading">예식 안내</h2>
-      <div class="detail-grid">
-        <div class="detail">
-          <h3>일시</h3>
-          <p class="detail-main" id="date-text">추후 안내</p>
-          <p class="detail-caption" id="time-text" hidden></p>
-          <button class="pill" id="calendar" type="button" hidden>캘린더에 저장</button>
-        </div>
-        <div class="detail">
-          <h3>장소</h3>
-          <p class="detail-main" id="venue-name">추후 안내</p>
-          <p class="detail-caption" id="venue-hall" hidden></p>
-          <p class="detail-caption" id="venue-address" hidden></p>
-          <div class="detail-actions" id="location-actions" hidden>
-            <a class="pill" id="map" target="_blank" rel="noopener noreferrer" hidden>지도 보기 ↗</a>
-            <button class="pill" id="copy-address" type="button" hidden>주소 복사</button>
+    <section class="details wrap" id="details" aria-labelledby="details-heading">
+      <div class="detail-card">
+        <span class="ornament" aria-hidden="true">✧</span>
+        <h2 id="details-heading">예식 안내</h2>
+        <div class="detail-grid">
+          <div class="detail">
+            <h3>일시</h3>
+            <p class="detail-main" id="date-text">1월 1일</p>
+            <p class="detail-caption" id="time-text" hidden></p>
+            <button class="button" id="calendar" type="button" hidden>캘린더에 저장</button>
+          </div>
+          <div class="detail">
+            <h3>장소</h3>
+            <p class="detail-main" id="venue-name">에린</p>
+            <p class="detail-caption" id="venue-hall" hidden></p>
+            <p class="detail-caption" id="venue-address" hidden></p>
+            <div class="detail-actions" id="location-actions" hidden>
+              <a class="button" id="map" target="_blank" rel="noopener noreferrer" hidden>지도 보기 ↗</a>
+              <button class="button" id="copy-address" type="button" hidden>주소 복사</button>
+            </div>
           </div>
         </div>
+        <p class="travel" id="travel" hidden></p>
+        <a class="button button-dark" id="rsvp" target="_blank" rel="noopener noreferrer" hidden>참석 여부 전하기 ↗</a>
       </div>
-      <p class="travel" id="travel" hidden></p>
-      <a class="pill primary" id="rsvp" target="_blank" rel="noopener noreferrer" hidden>참석 여부 전하기 ↗</a>
     </section>
   </main>
 
   <footer class="site-footer">
-    <p id="closing">저희의 시작을 함께해 주셔서 감사합니다.</p>
-    <button type="button" class="pill" id="share" hidden>청첩장 공유하기</button>
+    <p>에린에서 만나요.</p>
+    <button type="button" class="button button-light" id="share" hidden>청첩장 공유하기</button>
   </footer>
-  <div class="toast" id="status" role="status" aria-live="polite"></div>
+
+  <dialog class="lightbox" id="lightbox" aria-label="사진 크게 보기">
+    <div class="viewer-toolbar">
+      <p id="photo-count" aria-live="polite"></p>
+      <div class="viewer-actions">
+        <a id="view-original" target="_blank" rel="noopener noreferrer">원본 열기 ↗</a>
+        <button type="button" id="close-photo" aria-label="사진 닫기">×</button>
+      </div>
+    </div>
+    <img id="viewer-image" alt="">
+    <div class="viewer-nav" id="viewer-nav">
+      <button type="button" id="prev-photo" aria-label="이전 사진">←</button>
+      <button type="button" id="next-photo" aria-label="다음 사진">→</button>
+    </div>
+  </dialog>
+  <div class="toast" id="status" role="status"></div>
 </body>
 </html>

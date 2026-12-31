@@ -82,13 +82,18 @@ function saveCalendar(start) {
   setTimeout(() => URL.revokeObjectURL(objectUrl), 3000);
 }
 
-showText("couple", couple);
+showText("first-name", wedding.names?.[0]);
+showText("second-name", wedding.names?.[1]);
 if (couple) document.title = `${couple}의 결혼식`;
 showText("invitation-message", wedding.invitation);
 if (wedding.cover?.src) {
   const cover = byId("hero-image");
-  cover.src = wedding.cover.src;
+  if (cover.getAttribute("src") !== wedding.cover.src) cover.src = wedding.cover.src;
   cover.alt = wedding.cover.alt ?? "";
+  if (wedding.cover.width && wedding.cover.height) {
+    cover.width = wedding.cover.width;
+    cover.height = wedding.cover.height;
+  }
 }
 
 const start = calendarDate(ceremony.start);
@@ -124,27 +129,113 @@ if (ceremony.address) {
 
 showLink("rsvp", externalUrl(wedding.rsvpUrl));
 
-for (const photo of wedding.photos ?? []) {
-  if (!photo.src) continue;
-  const link = document.createElement("a");
-  link.href = photo.src;
-  link.target = "_blank";
-  link.rel = "noopener noreferrer";
-  const img = document.createElement("img");
-  img.src = photo.src;
-  img.alt = photo.alt || "웨딩 사진 크게 보기";
-  img.loading = "lazy";
-  if (photo.width && photo.height) {
-    img.width = photo.width;
-    img.height = photo.height;
-  }
-  link.append(img);
-  byId("photos").append(link);
+const lightbox = byId("lightbox");
+let activePhotos = [];
+let activeIndex = 0;
+
+function displayPhoto(index) {
+  activeIndex = (index + activePhotos.length) % activePhotos.length;
+  const photo = activePhotos[activeIndex];
+  const image = byId("viewer-image");
+  image.src = photo.src;
+  image.alt = photo.alt;
+  byId("view-original").href = photo.src;
+  byId("photo-count").textContent = `${activeIndex + 1} / ${activePhotos.length}`;
+  byId("viewer-nav").hidden = activePhotos.length < 2;
 }
 
-if (byId("photos").childElementCount) {
-  byId("gallery").hidden = false;
-  byId("gallery-link").hidden = false;
+function renderPhotos(container, photos) {
+  const links = photos.map((photo, index) => {
+    const link = document.createElement("a");
+    link.className = "photo-link";
+    link.href = photo.src;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    const image = document.createElement("img");
+    image.src = photo.src;
+    image.alt = photo.alt;
+    image.loading = "lazy";
+    image.decoding = "async";
+    if (photo.width && photo.height) {
+      image.width = photo.width;
+      image.height = photo.height;
+    }
+    link.append(image);
+    link.addEventListener("click", (event) => {
+      if (!lightbox.showModal || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      activePhotos = photos;
+      displayPhoto(index);
+      lightbox.showModal();
+      byId("close-photo").focus();
+    });
+    return link;
+  });
+  container.replaceChildren(...links);
+}
+
+byId("close-photo").addEventListener("click", () => lightbox.close());
+byId("prev-photo").addEventListener("click", () => displayPhoto(activeIndex - 1));
+byId("next-photo").addEventListener("click", () => displayPhoto(activeIndex + 1));
+lightbox.addEventListener("keydown", (event) => {
+  if (activePhotos.length < 2) return;
+  if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+    event.preventDefault();
+    displayPhoto(activeIndex + (event.key === "ArrowLeft" ? -1 : 1));
+  }
+});
+lightbox.addEventListener("click", (event) => {
+  if (event.target !== lightbox) return;
+  const bounds = lightbox.getBoundingClientRect();
+  const { clientX: x, clientY: y } = event;
+  if (x < bounds.left || x > bounds.right || y < bounds.top || y > bounds.bottom) lightbox.close();
+});
+
+if (wedding.firstMeet) renderPhotos(byId("first-photo"), [wedding.firstMeet]);
+if (wedding.firstChat) renderPhotos(byId("first-chat"), [wedding.firstChat]);
+if (wedding.photos?.length) {
+  renderPhotos(byId("party-photos"), wedding.photos);
+  byId("party").hidden = false;
+}
+if (wedding.keepsake) {
+  renderPhotos(byId("keepsake-image"), [wedding.keepsake]);
+  byId("keepsake").hidden = false;
+}
+
+const albums = (wedding.albums ?? []).filter((album) => album.files.length);
+if (albums.length) {
+  const albumGrid = byId("album-photos");
+  const filters = albums.map((album, index) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "album-filter";
+    button.textContent = album.name;
+    button.setAttribute("aria-controls", "album-photos");
+    button.addEventListener("click", () => selectAlbum(index));
+    return button;
+  });
+  function selectAlbum(index) {
+    const { name, files } = albums[index];
+    filters.forEach((filter, filterIndex) => filter.setAttribute("aria-pressed", String(index === filterIndex)));
+    albumGrid.setAttribute("aria-label", `${name} 사진`);
+    renderPhotos(albumGrid, files.map((file, photoIndex) => ({
+      src: `./assets/${encodeURIComponent(file)}`,
+      alt: `${name} 사진 ${photoIndex + 1}`,
+    })));
+  }
+  byId("album-filters").append(...filters);
+  selectAlbum(0);
+  byId("albums").hidden = false;
+}
+
+if (wedding.video) {
+  const section = byId("video-section");
+  const video = byId("memory-video");
+  section.addEventListener("toggle", () => {
+    if (section.open && !video.hasAttribute("src")) video.src = wedding.video;
+    if (!section.open) video.pause();
+  });
+  section.hidden = false;
 }
 
 if (["http:", "https:"].includes(window.location.protocol)) {
