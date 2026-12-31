@@ -550,6 +550,9 @@ if (primaryAlbums.length || secretAlbums.length) {
     const secretFiltersWrap = byId("album-secret-filters");
     const secretPanel = byId("album-secret-panel");
     const secretPhotos = byId("album-secret-photos");
+    const secretVideoWrap = byId("album-secret-video-wrap");
+    const secretVideoTitle = byId("album-secret-video-title");
+    const secretVideo = byId("album-secret-video");
     const albumWhisper = byId("album-whisper");
     let activeSecretIndex = -1;
 
@@ -558,17 +561,23 @@ if (primaryAlbums.length || secretAlbums.length) {
       button.type = "button";
       button.className = "album-filter album-filter-secret";
       if (album.theme) button.dataset.theme = album.theme;
-      button.textContent = `${album.name} (${album.files.length})`;
+      button.textContent = `${album.name} (${album.files.length + (album.video ? 1 : 0)})`;
       button.setAttribute("aria-pressed", "false");
       button.setAttribute("aria-controls", "album-secret-photos");
       button.addEventListener("click", (event) => toggleSecretAlbum(index, event));
       return button;
     });
 
+    function stopSecretVideo() {
+      if (secretVideo) secretVideo.pause();
+      if (secretVideoWrap) secretVideoWrap.hidden = true;
+    }
+
     function toggleSecretAlbum(index, event) {
       if (activeSecretIndex === index) {
         activeSecretIndex = -1;
         secretButtons.forEach((btn) => btn.setAttribute("aria-pressed", "false"));
+        stopSecretVideo();
         secretPanel.hidden = true;
         return;
       }
@@ -578,6 +587,17 @@ if (primaryAlbums.length || secretAlbums.length) {
       secretButtons.forEach((btn, btnIndex) => btn.setAttribute("aria-pressed", String(index === btnIndex)));
       secretPhotos.setAttribute("aria-label", `${album.name} 사진`);
       renderPhotos(secretPhotos, normalizeFiles(album.name, album.files));
+
+      if (album.video?.src && secretVideo && secretVideoWrap) {
+        secretVideoTitle.textContent = album.video.title || "";
+        secretVideo.muted = true;
+        if (secretVideo.getAttribute("src") !== album.video.src) {
+          secretVideo.src = album.video.src;
+        }
+        secretVideoWrap.hidden = false;
+      } else {
+        stopSecretVideo();
+      }
 
       if (album.whisper) {
         albumWhisper.textContent = album.whisper;
