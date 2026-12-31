@@ -379,10 +379,11 @@ let activeIndex = 0;
 function displayPhoto(index) {
   activeIndex = (index + activePhotos.length) % activePhotos.length;
   const photo = activePhotos[activeIndex];
+  const fullSrc = photo.viewerSrc || photo.src;
   const image = byId("viewer-image");
-  image.src = photo.src;
+  image.src = fullSrc;
   image.alt = photo.alt || "";
-  byId("view-original").href = photo.src;
+  byId("view-original").href = fullSrc;
   byId("photo-count").textContent = `${activeIndex + 1} / ${activePhotos.length}`;
   byId("photo-caption").textContent = photo.caption || photo.alt || "";
   byId("viewer-nav").hidden = activePhotos.length < 2;
@@ -399,7 +400,7 @@ function openLightbox(photos, index = 0) {
 function createPhotoLink(photo, photos, index) {
   const link = document.createElement("a");
   link.className = "photo-link";
-  link.href = photo.src;
+  link.href = photo.viewerSrc || photo.src;
   link.target = "_blank";
   link.rel = "noopener noreferrer";
   const image = document.createElement("img");
@@ -456,6 +457,7 @@ lightbox.addEventListener("click", (event) => {
 function normalizeFiles(groupName, files) {
   return (files ?? []).map((entry, idx) => {
     const file = typeof entry === "string" ? entry : entry.file;
+    const viewerFile = typeof entry === "string" ? "" : (entry.viewerFile || "");
     const caption = typeof entry === "string"
       ? `${groupName} 추억 #${idx + 1}`
       : (entry.caption || `${groupName} 추억 #${idx + 1}`);
@@ -464,6 +466,7 @@ function normalizeFiles(groupName, files) {
       : (entry.alt || caption);
     return {
       src: `./assets/${encodeURIComponent(file)}`,
+      viewerSrc: viewerFile ? `./assets/${encodeURIComponent(viewerFile)}` : "",
       alt,
       caption,
     };
