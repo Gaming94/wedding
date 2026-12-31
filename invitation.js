@@ -2,17 +2,21 @@ const wedding = window.WEDDING ?? {};
 const ceremony = wedding.ceremony ?? {};
 const byId = (id) => document.getElementById(id);
 const couple = (wedding.names ?? []).filter(Boolean).join(" · ");
+const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 let statusTimer;
 function announce(message) {
   clearTimeout(statusTimer);
-  byId("status").textContent = message;
-  statusTimer = setTimeout(() => { byId("status").textContent = ""; }, 3500);
+  const status = byId("status");
+  if (!status) return;
+  status.textContent = message;
+  statusTimer = setTimeout(() => { status.textContent = ""; }, 3500);
 }
 
 function showText(id, value) {
   if (!value) return;
   const element = byId(id);
+  if (!element) return;
   element.textContent = value;
   element.hidden = false;
 }
@@ -29,6 +33,7 @@ function externalUrl(value) {
 function showLink(id, href) {
   if (!href) return;
   const element = byId(id);
+  if (!element) return;
   element.href = href;
   element.hidden = false;
 }
@@ -82,18 +87,254 @@ function saveCalendar(start) {
   setTimeout(() => URL.revokeObjectURL(objectUrl), 3000);
 }
 
+/* Confetti & Emoji Celebration Engine */
+function createConfetti() {
+  const canvas = byId("confetti-canvas");
+  if (!canvas) return { burst: () => {} };
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return { burst: () => {} };
+
+  let particles = [];
+  let rafId = 0;
+
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.floor(window.innerWidth * dpr);
+    canvas.height = Math.floor(window.innerHeight * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  resize();
+  window.addEventListener("resize", resize);
+
+  function tick() {
+    ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    particles = particles.filter((p) => p.life > 0 && p.y < window.innerHeight + 60);
+    for (const p of particles) {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += p.gravity;
+      p.vx *= 0.99;
+      p.rot += p.vrot;
+      p.life -= p.decay;
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, Math.min(1, p.life));
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      if (p.emoji) {
+        ctx.font = `${p.size}px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(p.emoji, 0, 0);
+      } else {
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.size / 2, -p.size * 0.3, p.size, p.size * 0.6);
+      }
+      ctx.restore();
+    }
+    if (particles.length) {
+      rafId = requestAnimationFrame(tick);
+    } else {
+      rafId = 0;
+    }
+  }
+
+  function burst({
+    x = window.innerWidth * 0.5,
+    y = window.innerHeight * 0.45,
+    count = 46,
+    emojis = ["💍", "🍖", "🍄", "☃️", "🍙", "✧", "💖"],
+    colors = ["#f4d5a0", "#e9b7d6", "#b9a7e8", "#fffbf4", "#9ee3d4"],
+  } = {}) {
+    if (prefersReducedMotion) return;
+    for (let i = 0; i < count; i += 1) {
+      const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.45;
+      const speed = 3.2 + Math.random() * 6.8;
+      const isEmoji = emojis.length && i % 4 === 0;
+      particles.push({
+        x,
+        y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 3.6,
+        gravity: 0.14 + Math.random() * 0.06,
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 0.16,
+        size: isEmoji ? 18 + Math.random() * 8 : 7 + Math.random() * 5,
+        emoji: isEmoji ? emojis[Math.floor(Math.random() * emojis.length)] : "",
+        color: colors[Math.floor(Math.random() * colors.length)],
+        life: 1,
+        decay: 0.011 + Math.random() * 0.008,
+      });
+    }
+    if (!rafId) rafId = requestAnimationFrame(tick);
+  }
+
+  return { burst };
+}
+
+const confetti = createConfetti();
+
+/* Night Sky Canvas (Stars + Snowflakes + Shooting Stars) */
+function setupNightSky() {
+  const canvas = byId("night-sky");
+  const heroWrap = byId("top");
+  if (!canvas || !heroWrap) return;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+
+  let width = 0;
+  let height = 0;
+  let stars = [];
+  let flakes = [];
+  let shooter = null;
+  let nextShootAt = performance.now() + 3800;
+  let rafId = 0;
+  let inView = true;
+
+  function initParticles() {
+    const area = width * height;
+    const starCount = Math.max(48, Math.min(125, Math.floor(area / 7800)));
+    const flakeCount = Math.max(24, Math.min(62, Math.floor(area / 17000)));
+    stars = Array.from({ length: starCount }, () => ({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      r: 0.6 + Math.random() * 1.45,
+      phase: Math.random() * Math.PI * 2,
+      speed: 0.008 + Math.random() * 0.018,
+      gold: Math.random() < 0.34,
+    }));
+    flakes = Array.from({ length: flakeCount }, () => ({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      r: 1 + Math.random() * 2.1,
+      vy: 0.25 + Math.random() * 0.55,
+      vx: (Math.random() - 0.5) * 0.32,
+      drift: Math.random() * Math.PI * 2,
+      alpha: 0.22 + Math.random() * 0.42,
+    }));
+  }
+
+  function resize() {
+    const rect = heroWrap.getBoundingClientRect();
+    width = Math.max(1, Math.floor(rect.width));
+    height = Math.max(1, Math.floor(rect.height));
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.floor(width * dpr);
+    canvas.height = Math.floor(height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    initParticles();
+    drawFrame(performance.now(), false);
+  }
+
+  function drawFrame(now, animate) {
+    ctx.clearRect(0, 0, width, height);
+
+    for (const s of stars) {
+      if (animate) s.phase += s.speed;
+      const alpha = 0.28 + 0.65 * (0.5 + 0.5 * Math.sin(s.phase));
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fillStyle = s.gold
+        ? `rgba(244, 213, 160, ${alpha.toFixed(3)})`
+        : `rgba(255, 251, 244, ${alpha.toFixed(3)})`;
+      ctx.fill();
+    }
+
+    for (const f of flakes) {
+      if (animate) {
+        f.drift += 0.012;
+        f.x += f.vx + Math.sin(f.drift) * 0.22;
+        f.y += f.vy;
+        if (f.y > height + 8) { f.y = -8; f.x = Math.random() * width; }
+        if (f.x < -8) f.x = width + 8;
+        if (f.x > width + 8) f.x = -8;
+      }
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(255, 251, 244, ${f.alpha.toFixed(3)})`;
+      ctx.fill();
+    }
+
+    if (animate) {
+      if (!shooter && now >= nextShootAt) {
+        shooter = {
+          x: width * (0.2 + Math.random() * 0.65),
+          y: height * (0.06 + Math.random() * 0.25),
+          vx: -6.2 - Math.random() * 2.5,
+          vy: 2.6 + Math.random() * 1.4,
+          life: 1,
+        };
+        nextShootAt = now + 5200 + Math.random() * 5500;
+      }
+      if (shooter) {
+        shooter.x += shooter.vx;
+        shooter.y += shooter.vy;
+        shooter.life -= 0.028;
+        const grad = ctx.createLinearGradient(
+          shooter.x,
+          shooter.y,
+          shooter.x - shooter.vx * 11,
+          shooter.y - shooter.vy * 11,
+        );
+        grad.addColorStop(0, `rgba(244, 213, 160, ${Math.max(0, shooter.life)})`);
+        grad.addColorStop(1, "rgba(244, 213, 160, 0)");
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(shooter.x, shooter.y);
+        ctx.lineTo(shooter.x - shooter.vx * 11, shooter.y - shooter.vy * 11);
+        ctx.stroke();
+        if (shooter.life <= 0) shooter = null;
+      }
+    }
+  }
+
+  function loop(now) {
+    if (!inView || document.hidden) {
+      rafId = 0;
+      return;
+    }
+    drawFrame(now, true);
+    rafId = requestAnimationFrame(loop);
+  }
+
+  function startLoop() {
+    if (prefersReducedMotion || rafId || !inView || document.hidden) return;
+    rafId = requestAnimationFrame(loop);
+  }
+
+  resize();
+  window.addEventListener("resize", resize);
+  if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver((entries) => {
+      inView = entries[0]?.isIntersecting ?? true;
+      if (inView) startLoop();
+    });
+    observer.observe(heroWrap);
+  }
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) startLoop();
+  });
+  startLoop();
+}
+
+/* Basic Info */
 showText("first-name", wedding.names?.[0]);
 showText("second-name", wedding.names?.[1]);
 if (couple) document.title = `${couple}의 결혼식`;
 showText("invitation-message", wedding.invitation);
 if (wedding.cover?.src) {
   const cover = byId("hero-image");
-  if (cover.getAttribute("src") !== wedding.cover.src) cover.src = wedding.cover.src;
-  cover.alt = wedding.cover.alt ?? "";
-  if (wedding.cover.width && wedding.cover.height) {
-    cover.width = wedding.cover.width;
-    cover.height = wedding.cover.height;
+  const coverLink = byId("hero-photo-link");
+  if (cover && cover.getAttribute("src") !== wedding.cover.src) cover.src = wedding.cover.src;
+  if (cover) {
+    cover.alt = wedding.cover.alt ?? "";
+    if (wedding.cover.width && wedding.cover.height) {
+      cover.width = wedding.cover.width;
+      cover.height = wedding.cover.height;
+    }
   }
+  if (coverLink) coverLink.href = wedding.cover.src;
+  if (wedding.cover.caption) showText("hero-caption", wedding.cover.caption);
 }
 
 const start = calendarDate(ceremony.start);
@@ -109,9 +350,11 @@ if (start) {
   calendar.addEventListener("click", () => saveCalendar(start));
 }
 
+const scheduleText = [[dateLabel, timeLabel].filter(Boolean).join(" "), ceremony.name].filter(Boolean).join(" · ");
 showText("date-text", dateLabel);
 showText("time-text", timeLabel);
-showText("hero-schedule", [[dateLabel, timeLabel].filter(Boolean).join(" "), ceremony.name].filter(Boolean).join(" · "));
+showText("hero-schedule", scheduleText);
+showText("cover-schedule", scheduleText);
 showText("venue-name", ceremony.name || ceremony.address);
 showText("venue-hall", ceremony.hall);
 showText("venue-address", ceremony.name ? ceremony.address : "");
@@ -126,9 +369,9 @@ if (ceremony.address) {
   button.hidden = false;
   button.addEventListener("click", () => copy(ceremony.address, "주소를 복사했어요."));
 }
-
 showLink("rsvp", externalUrl(wedding.rsvpUrl));
 
+/* Lightbox with Captions */
 const lightbox = byId("lightbox");
 let activePhotos = [];
 let activeIndex = 0;
@@ -138,40 +381,58 @@ function displayPhoto(index) {
   const photo = activePhotos[activeIndex];
   const image = byId("viewer-image");
   image.src = photo.src;
-  image.alt = photo.alt;
+  image.alt = photo.alt || "";
   byId("view-original").href = photo.src;
   byId("photo-count").textContent = `${activeIndex + 1} / ${activePhotos.length}`;
+  byId("photo-caption").textContent = photo.caption || photo.alt || "";
   byId("viewer-nav").hidden = activePhotos.length < 2;
 }
 
-function renderPhotos(container, photos) {
-  const links = photos.map((photo, index) => {
-    const link = document.createElement("a");
-    link.className = "photo-link";
-    link.href = photo.src;
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
-    const image = document.createElement("img");
-    image.src = photo.src;
-    image.alt = photo.alt;
-    image.loading = "lazy";
-    image.decoding = "async";
-    if (photo.width && photo.height) {
-      image.width = photo.width;
-      image.height = photo.height;
-    }
-    link.append(image);
-    link.addEventListener("click", (event) => {
-      if (!lightbox.showModal || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      event.preventDefault();
-      activePhotos = photos;
-      displayPhoto(index);
-      lightbox.showModal();
-      byId("close-photo").focus();
-    });
-    return link;
+function openLightbox(photos, index = 0) {
+  if (!lightbox?.showModal || !photos.length) return;
+  activePhotos = photos;
+  displayPhoto(index);
+  lightbox.showModal();
+  byId("close-photo").focus();
+}
+
+function createPhotoLink(photo, photos, index) {
+  const link = document.createElement("a");
+  link.className = "photo-link";
+  link.href = photo.src;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  const image = document.createElement("img");
+  image.src = photo.src;
+  image.alt = photo.alt || "";
+  image.loading = "lazy";
+  image.decoding = "async";
+  if (photo.width && photo.height) {
+    image.width = photo.width;
+    image.height = photo.height;
+  }
+  link.append(image);
+  link.addEventListener("click", (event) => {
+    if (!lightbox?.showModal || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    openLightbox(photos, index);
   });
+  return link;
+}
+
+function renderPhotos(container, photos) {
+  if (!container) return;
+  const links = photos.map((photo, index) => createPhotoLink(photo, photos, index));
   container.replaceChildren(...links);
+}
+
+const heroLink = byId("hero-photo-link");
+if (heroLink && wedding.cover?.src) {
+  heroLink.addEventListener("click", (event) => {
+    if (!lightbox?.showModal || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    openLightbox([wedding.cover], 0);
+  });
 }
 
 byId("close-photo").addEventListener("click", () => lightbox.close());
@@ -191,25 +452,75 @@ lightbox.addEventListener("click", (event) => {
   if (x < bounds.left || x > bounds.right || y < bounds.top || y > bounds.bottom) lightbox.close();
 });
 
+/* Normalize album/friend photo entries */
+function normalizeFiles(groupName, files) {
+  return (files ?? []).map((entry, idx) => {
+    const file = typeof entry === "string" ? entry : entry.file;
+    const caption = typeof entry === "string"
+      ? `${groupName} 추억 #${idx + 1}`
+      : (entry.caption || `${groupName} 추억 #${idx + 1}`);
+    const alt = typeof entry === "string"
+      ? `${groupName} 사진 ${idx + 1}`
+      : (entry.alt || caption);
+    return {
+      src: `./assets/${encodeURIComponent(file)}`,
+      alt,
+      caption,
+    };
+  });
+}
+
+/* RPG Profiles */
+if (wedding.profiles?.length) {
+  const grid = byId("profile-grid");
+  const cards = wedding.profiles.map((profile) => {
+    const article = document.createElement("article");
+    article.className = "profile-card";
+    const statsHtml = (profile.stats ?? []).map((stat) => `
+      <div class="stat-row">
+        <span class="stat-label">${stat.label}</span>
+        <span class="stat-track"><span class="stat-fill" style="width:${Math.min(100, Math.max(0, stat.value))}%"></span></span>
+        <span class="stat-val">${stat.text}</span>
+      </div>
+    `).join("");
+    article.innerHTML = `
+      <p class="profile-role">${profile.role}</p>
+      <div class="profile-head">
+        <h3 class="profile-name">${profile.name}</h3>
+        <span class="profile-title">${profile.title}</span>
+      </div>
+      <p class="profile-quote">${profile.quote}</p>
+      <div class="profile-stats">${statsHtml}</div>
+    `;
+    return article;
+  });
+  grid.replaceChildren(...cards);
+  byId("profiles-section").hidden = false;
+}
+
+/* First Meet & Chats */
 if (wedding.firstMeet) renderPhotos(byId("first-photo"), [wedding.firstMeet]);
-if (wedding.firstChat) renderPhotos(byId("first-chat"), [wedding.firstChat]);
+if (wedding.firstChats?.length) {
+  renderPhotos(byId("first-chat"), wedding.firstChats);
+} else if (wedding.firstChat) {
+  renderPhotos(byId("first-chat"), [wedding.firstChat]);
+}
+
+/* Party Photos */
 if (wedding.photos?.length) {
   renderPhotos(byId("party-photos"), wedding.photos);
   byId("party").hidden = false;
 }
-if (wedding.keepsake) {
-  renderPhotos(byId("keepsake-image"), [wedding.keepsake]);
-  byId("keepsake").hidden = false;
-}
 
-const albums = (wedding.albums ?? []).filter((album) => album.files.length);
+/* Couple's Shared Game Albums */
+const albums = (wedding.albums ?? []).filter((album) => album.files?.length);
 if (albums.length) {
   const albumGrid = byId("album-photos");
   const filters = albums.map((album, index) => {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "album-filter";
-    button.textContent = album.name;
+    button.textContent = `${album.name} (${album.files.length})`;
     button.setAttribute("aria-controls", "album-photos");
     button.addEventListener("click", () => selectAlbum(index));
     return button;
@@ -218,16 +529,144 @@ if (albums.length) {
     const { name, files } = albums[index];
     filters.forEach((filter, filterIndex) => filter.setAttribute("aria-pressed", String(index === filterIndex)));
     albumGrid.setAttribute("aria-label", `${name} 사진`);
-    renderPhotos(albumGrid, files.map((file, photoIndex) => ({
-      src: `./assets/${encodeURIComponent(file)}`,
-      alt: `${name} 사진 ${photoIndex + 1}`,
-    })));
+    renderPhotos(albumGrid, normalizeFiles(name, files));
   }
   byId("album-filters").append(...filters);
   selectAlbum(0);
   byId("albums").hidden = false;
 }
 
+/* Groom's Special Exhibition Museum */
+if (wedding.keepsakes?.length) {
+  const museumList = byId("keepsake-list");
+  const cards = wedding.keepsakes.map((item, idx) => {
+    const card = document.createElement("article");
+    card.className = "exhibit-card";
+
+    const frame = document.createElement("div");
+    frame.className = "exhibit-frame";
+    frame.append(createPhotoLink(item, wedding.keepsakes, idx));
+
+    const plaque = document.createElement("div");
+    plaque.className = "exhibit-plaque";
+    plaque.innerHTML = `
+      <p class="exhibit-num">${item.number || `EXHIBIT 0${idx + 1}`}</p>
+      <h4 class="exhibit-title">${item.title}</h4>
+      <p class="exhibit-meta">${[item.artist, item.medium].filter(Boolean).join(" · ")}</p>
+      <p class="exhibit-comment">${item.comment || ""}</p>
+    `;
+
+    card.append(frame, plaque);
+    return card;
+  });
+  museumList.replaceChildren(...cards);
+  byId("keepsake").hidden = false;
+}
+
+/* Special Guests: Best Friends Lounge (떠기 · 헤기) */
+if (wedding.bestFriends?.length) {
+  const friendsGrid = byId("friends-grid");
+  const cards = wedding.bestFriends.map((guest) => {
+    const photos = normalizeFiles(`${guest.friend} · ${guest.game}`, guest.files);
+    const card = document.createElement("article");
+    card.className = "friend-card";
+    card.dataset.theme = guest.theme || "amber";
+    card.setAttribute("data-reveal", "");
+
+    const badge = document.createElement("span");
+    badge.className = "friend-badge";
+    badge.textContent = guest.badge || `BEST FRIEND · ${guest.friend}`;
+
+    const headline = document.createElement("h3");
+    headline.className = "friend-headline";
+    headline.textContent = guest.headline;
+
+    const note = document.createElement("p");
+    note.className = "friend-note";
+    note.textContent = guest.note;
+
+    const curtain = document.createElement("div");
+    curtain.className = "friend-curtain";
+    const peekImg = document.createElement("img");
+    peekImg.src = guest.peekPhoto?.src || photos[0]?.src || "";
+    peekImg.alt = guest.peekPhoto?.alt || guest.headline;
+    peekImg.loading = "lazy";
+
+    const overlay = document.createElement("div");
+    overlay.className = "friend-curtain-overlay";
+
+    const summonBtn = document.createElement("button");
+    summonBtn.type = "button";
+    summonBtn.className = "friend-summon-btn";
+    summonBtn.textContent = guest.triggerLabel || `${guest.friend} 특별관 열기 ✧`;
+
+    overlay.append(summonBtn);
+    curtain.append(peekImg, overlay);
+
+    const panel = document.createElement("div");
+    panel.className = "friend-gallery-panel";
+    panel.hidden = true;
+
+    const featuredWrap = document.createElement("div");
+    featuredWrap.className = "friend-featured";
+    const featuredPhoto = guest.featured || photos[0];
+    const featuredIndex = Math.max(0, photos.findIndex((p) => p.src === featuredPhoto?.src || decodeURIComponent(p.src) === featuredPhoto?.src));
+    if (featuredPhoto) {
+      featuredWrap.append(createPhotoLink(featuredPhoto, photos, featuredIndex));
+    }
+
+    const thumbs = document.createElement("div");
+    thumbs.className = "friend-thumbs";
+    renderPhotos(thumbs, photos);
+
+    const countNote = document.createElement("p");
+    countNote.className = "friend-count-note";
+    countNote.textContent = `${guest.game} 추억 총 ${photos.length}장 · 사진을 눌러 크게 보기`;
+
+    panel.append(featuredWrap, thumbs, countNote);
+
+    let summoned = false;
+    function summonFriend(event) {
+      const rect = summonBtn.getBoundingClientRect();
+      const cx = event?.clientX || (rect.left + rect.width / 2);
+      const cy = event?.clientY || (rect.top + rect.height / 2);
+      const isAmber = guest.theme === "amber";
+      confetti.burst({
+        x: cx,
+        y: cy,
+        count: 34,
+        emojis: isAmber ? ["✧", "🌟", "☃️", "💛"] : ["✧", "☂️", "✨", "🩵"],
+        colors: isAmber
+          ? ["#f6c77a", "#fff3d6", "#f09d51", "#ffd6a5"]
+          : ["#7ce8d0", "#c4f7ec", "#8ecae6", "#fffbf4"],
+      });
+
+      if (!summoned) {
+        summoned = true;
+        card.classList.add("is-summoned");
+        panel.hidden = false;
+        summonBtn.textContent = `${guest.friend}의 추억 펼쳐짐 ✧ (반짝임 더하기)`;
+        announce(`${guest.friend}와 함께한 ${guest.game} 특별관이 열렸어요 ✧`);
+      } else {
+        announce(`${guest.friend}에게 반짝이는 응원을 보냈어요 ✧`);
+      }
+    }
+
+    summonBtn.addEventListener("click", summonFriend);
+    peekImg.addEventListener("click", () => {
+      if (!summoned) summonFriend();
+      else openLightbox(photos, featuredIndex);
+    });
+
+    card.append(badge, headline, note, curtain, panel);
+    return card;
+  });
+
+  friendsGrid.replaceChildren(...cards);
+  byId("friends").hidden = false;
+}
+
+/* Video Section */
 if (wedding.video) {
   const section = byId("video-section");
   const video = byId("memory-video");
@@ -238,6 +677,7 @@ if (wedding.video) {
   section.hidden = false;
 }
 
+/* Share Button */
 if (["http:", "https:"].includes(window.location.protocol)) {
   const share = byId("share");
   share.hidden = false;
@@ -255,3 +695,282 @@ if (["http:", "https:"].includes(window.location.protocol)) {
     await copy(pageUrl.href, "청첩장 링크를 복사했어요.");
   });
 }
+
+/* Playful Party Invitation Modal + Confetti Counter */
+function setupPartyAndCelebration() {
+  const modal = byId("party-modal");
+  const openBtn = byId("open-party-modal");
+  const heroBtn = byId("hero-party-btn");
+  const acceptBtn = byId("party-accept");
+  const declineBtn = byId("party-decline");
+  const closeBtn = byId("party-close");
+  const tease = byId("party-tease");
+  const celebrateBtn = byId("celebrate-btn");
+  const celebrateCountEl = byId("celebrate-count");
+
+  const teases = [
+    "어딜 도망가려구! ✧",
+    "거절 버튼은 장식입니다 😌",
+    "철이가 수제 김밥 싸놓고 기다려요 🍙",
+    "달빛 바다에서 ‘고기’도 외쳐야 해요 🍖",
+    "떠기랑 헤기도 축하하러 왔는데! 🌟",
+    "결국 수락하게 되어 있어요 💍",
+  ];
+  let dodgeCount = 0;
+
+  function resetDecline() {
+    dodgeCount = 0;
+    if (declineBtn) {
+      declineBtn.style.transform = "";
+      declineBtn.textContent = "거절하기";
+    }
+    if (tease) tease.textContent = "";
+  }
+
+  function openModal() {
+    if (!modal?.showModal) return;
+    resetDecline();
+    modal.showModal();
+  }
+
+  function dodgeDecline(event) {
+    if (event) event.preventDefault();
+    const angle = Math.random() * Math.PI * 2;
+    const distX = 56 + Math.random() * 58;
+    const distY = 26 + Math.random() * 42;
+    const dx = Math.round(Math.cos(angle) * distX);
+    const dy = Math.round(Math.sin(angle) * distY);
+    declineBtn.style.transform = `translate(${dx}px, ${dy}px)`;
+    tease.textContent = teases[dodgeCount % teases.length];
+    dodgeCount += 1;
+    if (dodgeCount >= 5) {
+      declineBtn.textContent = "수락할게요(?)";
+    }
+  }
+
+  openBtn?.addEventListener("click", openModal);
+  heroBtn?.addEventListener("click", openModal);
+  closeBtn?.addEventListener("click", () => modal?.close());
+  modal?.addEventListener("click", (event) => {
+    if (event.target === modal) modal.close();
+  });
+
+  declineBtn?.addEventListener("pointerenter", (event) => {
+    if (event.pointerType === "mouse") dodgeDecline(event);
+  });
+  declineBtn?.addEventListener("click", (event) => {
+    if (dodgeCount >= 5) {
+      acceptBtn?.click();
+      return;
+    }
+    dodgeDecline(event);
+  });
+
+  acceptBtn?.addEventListener("click", () => {
+    modal?.close();
+    confetti.burst({ x: window.innerWidth * 0.5, y: window.innerHeight * 0.45, count: 64 });
+    announce("파티에 합류했습니다! 1월 1일 에린에서 만나요 ✧");
+  });
+
+  let cheerCount = Number(localStorage.getItem("wedding-cheers") || 0);
+  function renderCheerCount() {
+    if (!celebrateCountEl || cheerCount <= 0) return;
+    celebrateCountEl.hidden = false;
+    celebrateCountEl.textContent = `지금까지 축하 폭죽을 ${cheerCount}번 쏘았어요 ✧`;
+  }
+  renderCheerCount();
+
+  celebrateBtn?.addEventListener("click", (event) => {
+    const rect = celebrateBtn.getBoundingClientRect();
+    confetti.burst({
+      x: event.clientX || (rect.left + rect.width / 2),
+      y: event.clientY || rect.top,
+      count: 52,
+    });
+    cheerCount += 1;
+    try { localStorage.setItem("wedding-cheers", String(cheerCount)); } catch {}
+    renderCheerCount();
+    announce("카오르 ♥ 병철 결혼 축하해요! 🎉");
+  });
+}
+
+/* BGM Controller */
+function setupBgm(config) {
+  const noop = { start: async () => false, pause: () => {}, markSilent: () => {} };
+  if (!config?.src) return noop;
+  const audio = byId("bgm");
+  const toggle = byId("bgm-toggle");
+  const label = byId("bgm-label");
+  if (!audio || !toggle || !label) return noop;
+
+  const title = config.title || "BGM";
+  const targetVolume = typeof config.volume === "number"
+    ? Math.min(1, Math.max(0, config.volume))
+    : 0.45;
+
+  audio.src = config.src;
+  audio.loop = true;
+  audio.volume = targetVolume;
+  toggle.hidden = false;
+
+  let userPaused = false;
+  let pausedByVisibility = false;
+  let pausedByVideo = false;
+  let fadeFrame = 0;
+
+  function setUi(playing) {
+    toggle.setAttribute("aria-pressed", String(playing));
+    toggle.setAttribute("aria-label", playing ? `${title} 일시정지` : `${title} 재생`);
+    label.textContent = playing ? title : `BGM · ${title}`;
+  }
+
+  function fadeIn() {
+    cancelAnimationFrame(fadeFrame);
+    const startVolume = 0.02;
+    const duration = 900;
+    const startedAt = performance.now();
+    audio.volume = startVolume;
+    const step = (now) => {
+      const progress = Math.min(1, (now - startedAt) / duration);
+      audio.volume = startVolume + (targetVolume - startVolume) * progress;
+      if (progress < 1 && !audio.paused) {
+        fadeFrame = requestAnimationFrame(step);
+      }
+    };
+    fadeFrame = requestAnimationFrame(step);
+  }
+
+  async function playBgm({ fade = true } = {}) {
+    try {
+      await audio.play();
+      if (fade) fadeIn();
+      else audio.volume = targetVolume;
+      setUi(true);
+      return true;
+    } catch {
+      setUi(false);
+      return false;
+    }
+  }
+
+  function pauseBgm() {
+    cancelAnimationFrame(fadeFrame);
+    audio.pause();
+    setUi(false);
+  }
+
+  toggle.addEventListener("click", async () => {
+    if (audio.paused) {
+      userPaused = false;
+      pausedByVideo = false;
+      const started = await playBgm({ fade: true });
+      if (!started) announce("배경음악을 재생할 수 없어요.");
+    } else {
+      userPaused = true;
+      pausedByVideo = false;
+      pauseBgm();
+    }
+  });
+
+  const video = byId("memory-video");
+  if (video) {
+    video.addEventListener("play", () => {
+      if (!audio.paused) {
+        pausedByVideo = true;
+        pauseBgm();
+      }
+    });
+    const resumeAfterVideo = () => {
+      if (pausedByVideo && !userPaused && !document.hidden) {
+        pausedByVideo = false;
+        playBgm({ fade: true });
+      }
+    };
+    video.addEventListener("pause", resumeAfterVideo);
+    video.addEventListener("ended", resumeAfterVideo);
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      if (!audio.paused) {
+        pausedByVisibility = true;
+        pauseBgm();
+      }
+    } else if (pausedByVisibility && !userPaused && !pausedByVideo) {
+      pausedByVisibility = false;
+      playBgm({ fade: false });
+    }
+  });
+
+  setUi(false);
+  return {
+    start: async () => {
+      userPaused = false;
+      return playBgm({ fade: true });
+    },
+    pause: () => {
+      userPaused = true;
+      pauseBgm();
+    },
+    markSilent: () => {
+      userPaused = true;
+      setUi(false);
+    },
+  };
+}
+
+/* Opening Wax Seal Cover */
+function setupInviteCover(bgmController) {
+  const cover = byId("invite-cover");
+  const openBtn = byId("open-invite");
+  const silentBtn = byId("open-invite-silent");
+  if (!cover || !openBtn) {
+    bgmController.start();
+    return;
+  }
+
+  document.body.classList.add("cover-locked");
+
+  function closeCover({ withMusic }) {
+    cover.classList.add("is-opened");
+    document.body.classList.remove("cover-locked");
+    setTimeout(() => { cover.hidden = true; }, 700);
+    if (withMusic) {
+      bgmController.start();
+      confetti.burst({
+        x: window.innerWidth * 0.5,
+        y: window.innerHeight * 0.42,
+        count: 40,
+        emojis: ["✧", "💍", "✨"],
+        colors: ["#f4d5a0", "#fffbf4", "#d9c2ea"],
+      });
+    } else {
+      bgmController.markSilent();
+    }
+  }
+
+  openBtn.addEventListener("click", () => closeCover({ withMusic: true }));
+  silentBtn?.addEventListener("click", () => closeCover({ withMusic: false }));
+}
+
+/* Scroll Reveal */
+function setupReveal() {
+  const targets = document.querySelectorAll("[data-reveal]");
+  if (!targets.length || prefersReducedMotion || !("IntersectionObserver" in window)) return;
+  document.documentElement.classList.add("reveal-ready");
+  const observer = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("is-visible");
+        observer.unobserve(entry.target);
+      }
+    }
+  }, { threshold: 0.12, rootMargin: "0px 0px -36px 0px" });
+  targets.forEach((el) => observer.observe(el));
+}
+
+setupNightSky();
+setupPartyAndCelebration();
+const bgmController = setupBgm(wedding.bgm);
+setupInviteCover(bgmController);
+setupReveal();
