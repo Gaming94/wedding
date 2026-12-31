@@ -512,26 +512,73 @@ if (wedding.photos?.length) {
   byId("party").hidden = false;
 }
 
-/* Couple's Shared Game Albums */
-const albums = (wedding.albums ?? []).filter((album) => album.files?.length);
-if (albums.length) {
+/* Shared Game Albums + Subtle Lower Row (제2의 나라, 스카이) */
+const primaryAlbums = (wedding.albums ?? []).filter((album) => album.files?.length);
+const secretAlbums = (wedding.secretAlbums ?? []).filter((album) => album.files?.length);
+const allAlbums = [
+  ...primaryAlbums.map((album) => ({ ...album, isSecret: false })),
+  ...secretAlbums.map((album) => ({ ...album, isSecret: true })),
+];
+
+if (allAlbums.length) {
   const albumGrid = byId("album-photos");
-  const filters = albums.map((album, index) => {
+  const albumWhisper = byId("album-whisper");
+  const mainFiltersWrap = byId("album-filters");
+  const secretBar = byId("album-secret-bar");
+  const secretFiltersWrap = byId("album-secret-filters");
+  const buttons = [];
+
+  allAlbums.forEach((album, index) => {
     const button = document.createElement("button");
     button.type = "button";
-    button.className = "album-filter";
+    button.className = album.isSecret ? "album-filter album-filter-secret" : "album-filter";
+    if (album.theme) button.dataset.theme = album.theme;
     button.textContent = `${album.name} (${album.files.length})`;
     button.setAttribute("aria-controls", "album-photos");
-    button.addEventListener("click", () => selectAlbum(index));
-    return button;
+    button.addEventListener("click", (event) => selectAlbum(index, event));
+    buttons.push(button);
+    if (album.isSecret) secretFiltersWrap.append(button);
+    else mainFiltersWrap.append(button);
   });
-  function selectAlbum(index) {
-    const { name, files } = albums[index];
-    filters.forEach((filter, filterIndex) => filter.setAttribute("aria-pressed", String(index === filterIndex)));
-    albumGrid.setAttribute("aria-label", `${name} 사진`);
-    renderPhotos(albumGrid, normalizeFiles(name, files));
+
+  if (secretAlbums.length) secretBar.hidden = false;
+
+  function selectAlbum(index, event) {
+    const album = allAlbums[index];
+    buttons.forEach((btn, btnIndex) => btn.setAttribute("aria-pressed", String(index === btnIndex)));
+    albumGrid.setAttribute("aria-label", `${album.name} 사진`);
+    albumGrid.classList.toggle("is-secret-view", Boolean(album.isSecret));
+    renderPhotos(albumGrid, normalizeFiles(album.name, album.files));
+
+    if (album.whisper) {
+      albumWhisper.textContent = album.whisper;
+      albumWhisper.dataset.theme = album.theme || "";
+      albumWhisper.hidden = false;
+    } else {
+      albumWhisper.hidden = true;
+      albumWhisper.textContent = "";
+      albumWhisper.dataset.theme = "";
+    }
+
+    if (album.isSecret && event) {
+      const rect = event.currentTarget.getBoundingClientRect();
+      const isAmber = album.theme === "amber";
+      confetti.burst({
+        x: event.clientX || (rect.left + rect.width / 2),
+        y: event.clientY || (rect.top + rect.height / 2),
+        count: 26,
+        emojis: isAmber ? ["✧", "🌟", "💛"] : ["✧", "☂️", "🩵"],
+        colors: isAmber
+          ? ["#f6c77a", "#fff3d6", "#e8b366"]
+          : ["#7ce8d0", "#c4f7ec", "#8ecae6"],
+      });
+      const albumsTop = byId("albums")?.getBoundingClientRect().top ?? 0;
+      if (albumsTop < 0) {
+        byId("albums").scrollIntoView({ behavior: prefersReducedMotion ? "auto" : "smooth", block: "start" });
+      }
+    }
   }
-  byId("album-filters").append(...filters);
+
   selectAlbum(0);
   byId("albums").hidden = false;
 }
@@ -630,109 +677,6 @@ if (wedding.banquet) {
   });
 }
 
-/* Special Guests: Best Friends Lounge (떠기 · 헤기) */
-if (wedding.bestFriends?.length) {
-  const friendsGrid = byId("friends-grid");
-  const cards = wedding.bestFriends.map((guest) => {
-    const photos = normalizeFiles(`${guest.friend} · ${guest.game}`, guest.files);
-    const card = document.createElement("article");
-    card.className = "friend-card";
-    card.dataset.theme = guest.theme || "amber";
-    card.setAttribute("data-reveal", "");
-
-    const badge = document.createElement("span");
-    badge.className = "friend-badge";
-    badge.textContent = guest.badge || `BEST FRIEND · ${guest.friend}`;
-
-    const headline = document.createElement("h3");
-    headline.className = "friend-headline";
-    headline.textContent = guest.headline;
-
-    const note = document.createElement("p");
-    note.className = "friend-note";
-    note.textContent = guest.note;
-
-    const curtain = document.createElement("div");
-    curtain.className = "friend-curtain";
-    const peekImg = document.createElement("img");
-    peekImg.src = guest.peekPhoto?.src || photos[0]?.src || "";
-    peekImg.alt = guest.peekPhoto?.alt || guest.headline;
-    peekImg.loading = "lazy";
-
-    const overlay = document.createElement("div");
-    overlay.className = "friend-curtain-overlay";
-
-    const summonBtn = document.createElement("button");
-    summonBtn.type = "button";
-    summonBtn.className = "friend-summon-btn";
-    summonBtn.textContent = guest.triggerLabel || `${guest.friend} 특별관 열기 ✧`;
-
-    overlay.append(summonBtn);
-    curtain.append(peekImg, overlay);
-
-    const panel = document.createElement("div");
-    panel.className = "friend-gallery-panel";
-    panel.hidden = true;
-
-    const featuredWrap = document.createElement("div");
-    featuredWrap.className = "friend-featured";
-    const featuredPhoto = guest.featured || photos[0];
-    const featuredIndex = Math.max(0, photos.findIndex((p) => p.src === featuredPhoto?.src || decodeURIComponent(p.src) === featuredPhoto?.src));
-    if (featuredPhoto) {
-      featuredWrap.append(createPhotoLink(featuredPhoto, photos, featuredIndex));
-    }
-
-    const thumbs = document.createElement("div");
-    thumbs.className = "friend-thumbs";
-    renderPhotos(thumbs, photos);
-
-    const countNote = document.createElement("p");
-    countNote.className = "friend-count-note";
-    countNote.textContent = `${guest.game} 추억 총 ${photos.length}장 · 사진을 눌러 크게 보기`;
-
-    panel.append(featuredWrap, thumbs, countNote);
-
-    let summoned = false;
-    function summonFriend(event) {
-      const rect = summonBtn.getBoundingClientRect();
-      const cx = event?.clientX || (rect.left + rect.width / 2);
-      const cy = event?.clientY || (rect.top + rect.height / 2);
-      const isAmber = guest.theme === "amber";
-      confetti.burst({
-        x: cx,
-        y: cy,
-        count: 34,
-        emojis: isAmber ? ["✧", "🌟", "☃️", "💛"] : ["✧", "☂️", "✨", "🩵"],
-        colors: isAmber
-          ? ["#f6c77a", "#fff3d6", "#f09d51", "#ffd6a5"]
-          : ["#7ce8d0", "#c4f7ec", "#8ecae6", "#fffbf4"],
-      });
-
-      if (!summoned) {
-        summoned = true;
-        card.classList.add("is-summoned");
-        panel.hidden = false;
-        summonBtn.textContent = `${guest.friend}의 추억 펼쳐짐 ✧ (반짝임 더하기)`;
-        announce(`${guest.friend}와 함께한 ${guest.game} 특별관이 열렸어요 ✧`);
-      } else {
-        announce(`${guest.friend}에게 반짝이는 응원을 보냈어요 ✧`);
-      }
-    }
-
-    summonBtn.addEventListener("click", summonFriend);
-    peekImg.addEventListener("click", () => {
-      if (!summoned) summonFriend();
-      else openLightbox(photos, featuredIndex);
-    });
-
-    card.append(badge, headline, note, curtain, panel);
-    return card;
-  });
-
-  friendsGrid.replaceChildren(...cards);
-  byId("friends").hidden = false;
-}
-
 /* Video Section (opened by default; muted so web BGM keeps playing) */
 if (wedding.video) {
   const section = byId("video-section");
@@ -782,7 +726,6 @@ function setupPartyAndCelebration() {
     "거절 버튼은 장식입니다 😌",
     "철이가 수제 김밥 싸놓고 기다려요 🍙",
     "달빛 바다에서 ‘고기’도 외쳐야 해요 🍖",
-    "떠기랑 헤기도 축하하러 왔는데! 🌟",
     "결국 수락하게 되어 있어요 💍",
   ];
   let dodgeCount = 0;

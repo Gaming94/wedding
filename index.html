@@ -11,9 +11,9 @@
   <meta property="og:url" content="https://gaming94.github.io/wedding/">
   <meta property="og:image" content="https://gaming94.github.io/wedding/assets/%EB%91%90%EA%B7%BC%EB%91%90%EA%B7%BC%ED%83%80%EC%9A%B4_%EC%A4%91%EC%9A%94.webp">
   <title>카오르와 병철의 결혼식</title>
-  <link rel="stylesheet" href="./style.css?v=7">
-  <script src="./wedding.js?v=7" defer></script>
-  <script src="./invitation.js?v=7" defer></script>
+  <link rel="stylesheet" href="./style.css?v=8">
+  <script src="./wedding.js?v=8" defer></script>
+  <script src="./invitation.js?v=8" defer></script>
 </head>
 <body>
   <div class="invite-cover" id="invite-cover" role="dialog" aria-modal="true" aria-labelledby="cover-title">
@@ -40,8 +40,8 @@
       <nav aria-label="청첩장 메뉴">
         <a href="#first-meet">첫 만남</a>
         <a href="#gallery">우리의 세계</a>
-        <a href="#friends">절친 특별관</a>
         <a href="#details">예식 안내</a>
+        <a href="#banquet">피로연</a>
       </nav>
     </header>
 
@@ -106,9 +106,13 @@
         </div>
 
         <div class="archive" id="albums" aria-labelledby="album-heading" data-reveal hidden>
-          <h3 id="album-heading">둘이 함께한 게임 사진첩</h3>
+          <h3 id="album-heading">게임별 사진첩</h3>
           <div class="album-filters" id="album-filters" role="group" aria-label="게임 선택"></div>
+          <p class="album-whisper" id="album-whisper" hidden></p>
           <div class="album-grid" id="album-photos" aria-label="게임 사진" role="group"></div>
+          <div class="album-secret-bar" id="album-secret-bar" hidden>
+            <div class="album-filters album-filters-secret" id="album-secret-filters" role="group" aria-label="또 다른 게임 선택"></div>
+          </div>
         </div>
 
         <div class="museum" id="keepsake" data-reveal hidden>
@@ -126,17 +130,6 @@
             <video id="memory-video" controls muted playsinline preload="metadata" aria-label="마비노기 모바일 추억 영상"></video>
           </details>
         </div>
-      </div>
-    </section>
-
-    <section class="friends-lounge" id="friends" aria-labelledby="friends-heading" hidden>
-      <div class="wrap">
-        <div class="section-heading friends-heading" data-reveal>
-          <p class="eyebrow eyebrow-gold">SPECIAL GUESTS · BEST FRIENDS</p>
-          <h2 id="friends-heading">철이의 소중한 절친 특별관</h2>
-          <p class="friends-intro">카오르와 함께한 게임은 아니지만, 철이 곁을 든든하게 지켜준 절친 <strong>떠기</strong>와 <strong>헤기</strong>의 세계를 특별한 무대로 초대합니다.</p>
-        </div>
-        <div class="friends-grid" id="friends-grid"></div>
       </div>
     </section>
 
