@@ -11,9 +11,9 @@
   <meta property="og:url" content="https://gaming94.github.io/wedding/">
   <meta property="og:image" content="https://gaming94.github.io/wedding/assets/%EB%91%90%EA%B7%BC%EB%91%90%EA%B7%BC%ED%83%80%EC%9A%B4_%EC%A4%91%EC%9A%94.webp">
   <title>카오르와 병철의 결혼식</title>
-  <link rel="stylesheet" href="./style.css?v=5">
-  <script src="./wedding.js?v=5" defer></script>
-  <script src="./invitation.js?v=5" defer></script>
+  <link rel="stylesheet" href="./style.css?v=7">
+  <script src="./wedding.js?v=7" defer></script>
+  <script src="./invitation.js?v=7" defer></script>
 </head>
 <body>
   <div class="invite-cover" id="invite-cover" role="dialog" aria-modal="true" aria-labelledby="cover-title">
@@ -115,15 +115,15 @@
           <div class="museum-head">
             <p class="eyebrow">SPECIAL EXHIBITION</p>
             <h3>신랑의 특별 전시관</h3>
-            <p class="museum-sub">병철 화백의 예술 작품과 철이 셰프의 정성 가득한 대표작을 전시합니다.</p>
+            <p class="museum-sub">병철 화백의 영혼이 담긴 단독 소장 작품을 전시합니다.</p>
           </div>
           <div class="museum-grid" id="keepsake-list"></div>
         </div>
 
         <div class="video-wrap" data-reveal>
-          <details class="video" id="video-section" hidden>
-            <summary>🎬 마비노기 모바일 추억 영상 열어보기</summary>
-            <video id="memory-video" controls playsinline preload="none" aria-label="마비노기 모바일 추억 영상"></video>
+          <details class="video" id="video-section" open hidden>
+            <summary>🎬 마비노기 모바일 추억 영상</summary>
+            <video id="memory-video" controls muted playsinline preload="metadata" aria-label="마비노기 모바일 추억 영상"></video>
           </details>
         </div>
       </div>
@@ -170,6 +170,10 @@
         <p class="celebrate-count" id="celebrate-count" aria-live="polite" hidden></p>
         <a class="button button-dark" id="rsvp" target="_blank" rel="noopener noreferrer" hidden>참석 여부 전하기 ↗</a>
       </div>
+    </section>
+
+    <section class="banquet wrap" id="banquet" aria-labelledby="banquet-heading" data-reveal hidden>
+      <div class="banquet-card" id="banquet-card"></div>
     </section>
   </main>
 

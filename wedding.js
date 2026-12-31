@@ -195,7 +195,7 @@ window.WEDDING = {
   ],
   keepsakes: [
     {
-      number: "EXHIBIT 01",
+      number: "SOLO EXHIBITION",
       title: "빨간 목도리의 눈사람",
       artist: "작가 · 병철",
       medium: "디지털 유화풍 낙서 · 소장품",
@@ -206,17 +206,24 @@ window.WEDDING = {
       width: 928,
       height: 852,
     },
-    {
-      number: "EXHIBIT 02",
-      title: "철이 셰프의 수제 김밥",
-      artist: "셰프 · 병철",
-      medium: "참치 · 햄 · 계란 · 정성 가득",
-      comment: "직접 말아 올린 먹음직스러운 수제 김밥 한 접시. 이 정도면 결혼식 피로연 메뉴로도 손색없습니다.",
+  ],
+  banquet: {
+    eyebrow: "BANQUET · 피로연 안내",
+    title: "오늘의 피로연",
+    dish: "철이 셰프 특선 수제 김밥",
+    subtitle: "예식 후 이어지는 피로연에서는 신랑이 직접 말아 올린 정성 가득한 수제 김밥을 대접합니다.",
+    courses: [
+      { label: "MENU", text: "참치김밥 · 햄계란김밥 2종 모둠" },
+      { label: "CHEF", text: "신랑 병철 (직접 말아 올린 수제)" },
+      { label: "PRICE", text: "축하의 마음 한 숟가락" },
+    ],
+    note: "※ 한 점씩 사이좋게 나눠 드세요. 계란과 단무지까지 알차게 채웠습니다.",
+    photo: {
       src: "./assets/철이 직접만든 음식.jpg",
       alt: "병철이 직접 만든 먹음직스러운 참치김밥과 햄김밥 한 접시",
-      caption: "철이가 직접 만든 정성 가득 수제 김밥 🍙",
+      caption: "오늘의 피로연 특선 — 철이 셰프가 직접 만든 수제 김밥 🍙",
     },
-  ],
+  },
   video: "./assets/마비노기모바일이미지이어보기.mp4",
   bgm: {
     src: "./assets/The Town's Grand Waltz.mp3",

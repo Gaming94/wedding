@@ -559,8 +559,75 @@ if (wedding.keepsakes?.length) {
     card.append(frame, plaque);
     return card;
   });
+  museumList.classList.toggle("is-single", wedding.keepsakes.length === 1);
   museumList.replaceChildren(...cards);
   byId("keepsake").hidden = false;
+}
+
+/* Banquet Menu Section (철이 셰프 특선 수제 김밥) */
+if (wedding.banquet) {
+  const b = wedding.banquet;
+  const card = byId("banquet-card");
+
+  const photoWrap = document.createElement("div");
+  photoWrap.className = "banquet-photo";
+  const stamp = document.createElement("span");
+  stamp.className = "banquet-stamp";
+  stamp.textContent = "CHEF'S SPECIAL 🍙";
+  photoWrap.append(stamp);
+  if (b.photo?.src) {
+    photoWrap.append(createPhotoLink(b.photo, [b.photo], 0));
+  }
+
+  const menu = document.createElement("div");
+  menu.className = "banquet-menu";
+  const coursesHtml = (b.courses ?? []).map((c) => `
+    <div class="banquet-course">
+      <dt>${c.label}</dt>
+      <dd>${c.text}</dd>
+    </div>
+  `).join("");
+  menu.innerHTML = `
+    <p class="eyebrow">${b.eyebrow || "BANQUET"}</p>
+    <h2 id="banquet-heading">${b.title || "오늘의 피로연"}</h2>
+    <p class="banquet-dish">${b.dish || ""}</p>
+    <p class="banquet-sub">${b.subtitle || ""}</p>
+    <dl class="banquet-courses">${coursesHtml}</dl>
+    <p class="banquet-note">${b.note || ""}</p>
+    <div class="banquet-actions">
+      <button type="button" class="button" id="banquet-taste">김밥 한 점 먹어보기 🍙</button>
+      <span class="banquet-bite-count" id="banquet-bite-count" hidden></span>
+    </div>
+  `;
+
+  card.replaceChildren(photoWrap, menu);
+  byId("banquet").hidden = false;
+
+  const tasteBtn = byId("banquet-taste");
+  const biteEl = byId("banquet-bite-count");
+  const tasteLines = [
+    "냠! 참치랑 햄이 꽉 찼어요 — 철이 셰프 최고! 🍙",
+    "아삭한 단무지까지 완벽한 피로연이에요 ✨",
+    "한 줄 더 포장해 가고 싶은 맛! 💛",
+    "에린 최고 맛집 인정합니다 ✧",
+  ];
+  let bites = 0;
+  tasteBtn?.addEventListener("click", (event) => {
+    bites += 1;
+    const rect = tasteBtn.getBoundingClientRect();
+    confetti.burst({
+      x: event.clientX || (rect.left + rect.width / 2),
+      y: event.clientY || rect.top,
+      count: 26,
+      emojis: ["🍙", "✨", "💛", "✧"],
+      colors: ["#f4d5a0", "#ffe5b4", "#a8dadc", "#fffbf4"],
+    });
+    if (biteEl) {
+      biteEl.hidden = false;
+      biteEl.textContent = `${bites}점째 시식 완료 🍙`;
+    }
+    announce(tasteLines[(bites - 1) % tasteLines.length]);
+  });
 }
 
 /* Special Guests: Best Friends Lounge (떠기 · 헤기) */
@@ -666,12 +733,14 @@ if (wedding.bestFriends?.length) {
   byId("friends").hidden = false;
 }
 
-/* Video Section */
+/* Video Section (opened by default; muted so web BGM keeps playing) */
 if (wedding.video) {
   const section = byId("video-section");
   const video = byId("memory-video");
+  video.muted = true;
+  video.src = wedding.video;
+  section.open = true;
   section.addEventListener("toggle", () => {
-    if (section.open && !video.hasAttribute("src")) video.src = wedding.video;
     if (!section.open) video.pause();
   });
   section.hidden = false;
@@ -815,7 +884,6 @@ function setupBgm(config) {
 
   let userPaused = false;
   let pausedByVisibility = false;
-  let pausedByVideo = false;
   let fadeFrame = 0;
 
   function setUi(playing) {
@@ -862,33 +930,13 @@ function setupBgm(config) {
   toggle.addEventListener("click", async () => {
     if (audio.paused) {
       userPaused = false;
-      pausedByVideo = false;
       const started = await playBgm({ fade: true });
       if (!started) announce("배경음악을 재생할 수 없어요.");
     } else {
       userPaused = true;
-      pausedByVideo = false;
       pauseBgm();
     }
   });
-
-  const video = byId("memory-video");
-  if (video) {
-    video.addEventListener("play", () => {
-      if (!audio.paused) {
-        pausedByVideo = true;
-        pauseBgm();
-      }
-    });
-    const resumeAfterVideo = () => {
-      if (pausedByVideo && !userPaused && !document.hidden) {
-        pausedByVideo = false;
-        playBgm({ fade: true });
-      }
-    };
-    video.addEventListener("pause", resumeAfterVideo);
-    video.addEventListener("ended", resumeAfterVideo);
-  }
 
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) {
@@ -896,7 +944,7 @@ function setupBgm(config) {
         pausedByVisibility = true;
         pauseBgm();
       }
-    } else if (pausedByVisibility && !userPaused && !pausedByVideo) {
+    } else if (pausedByVisibility && !userPaused) {
       pausedByVisibility = false;
       playBgm({ fade: false });
     }
