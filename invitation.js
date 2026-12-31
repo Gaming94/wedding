@@ -673,6 +673,10 @@ if (wedding.banquet) {
     </div>
   `;
 
+  if (b.backdrop) {
+    card.classList.add("has-backdrop");
+    card.style.setProperty("--banquet-bg", `url("${encodeURI(b.backdrop)}")`);
+  }
   card.replaceChildren(photoWrap, menu);
   byId("banquet").hidden = false;
 
@@ -701,6 +705,16 @@ if (wedding.banquet) {
     }
     announce(tasteLines[(bites - 1) % tasteLines.length]);
   });
+}
+
+/* Finale Group Shots Section (우리가좍 사랑해) */
+if (wedding.groupShots?.photos?.length) {
+  const g = wedding.groupShots;
+  showText("group-eyebrow", g.eyebrow);
+  showText("group-heading", g.title);
+  showText("group-sub", g.subtitle);
+  renderPhotos(byId("group-grid"), g.photos);
+  byId("group-shots").hidden = false;
 }
 
 /* Video Section (opened by default; muted so web BGM keeps playing) */
