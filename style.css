@@ -49,8 +49,10 @@ button { font: inherit; }
   pointer-events: none;
 }
 .cover-card {
-  width: min(100%, 420px);
-  padding: clamp(2rem, 6vw, 3rem) clamp(1.5rem, 5vw, 2.4rem);
+  width: min(100%, 440px);
+  max-height: 92dvh;
+  overflow-y: auto;
+  padding: clamp(1.5rem, 4.5vw, 2.4rem) clamp(1.35rem, 4.5vw, 2.1rem);
   border: 1px solid rgba(244, 213, 160, .42);
   border-radius: 1.6rem;
   background: linear-gradient(165deg, rgba(28, 33, 62, .92), rgba(16, 20, 41, .95));
@@ -63,16 +65,16 @@ button { font: inherit; }
   letter-spacing: .24em;
 }
 .wax-seal {
-  width: 72px;
-  height: 72px;
-  margin: 1.4rem auto 1.25rem;
+  width: 56px;
+  height: 56px;
+  margin: .95rem auto .85rem;
   border-radius: 50%;
   display: grid;
   place-items: center;
   background: radial-gradient(circle at 32% 30%, #ffe6b8, #d1a360 68%, #936830);
   color: var(--night-deep);
-  font-size: 1.9rem;
-  box-shadow: 0 0 0 6px rgba(244, 213, 160, .14), 0 10px 26px rgba(0, 0, 0, .38);
+  font-size: 1.55rem;
+  box-shadow: 0 0 0 5px rgba(244, 213, 160, .14), 0 10px 26px rgba(0, 0, 0, .38);
   animation: seal-glow 3s ease-in-out infinite;
 }
 @keyframes seal-glow {
@@ -85,9 +87,24 @@ button { font: inherit; }
   color: var(--paper);
 }
 .cover-sub {
-  margin-top: .65rem;
+  margin-top: .5rem;
   color: #e6d7ee;
   font-size: .95rem;
+}
+.cover-art {
+  margin: 1rem auto 0;
+  max-width: 310px;
+  padding: .35rem;
+  border-radius: 1.05rem;
+  border: 1px solid rgba(244, 213, 160, .48);
+  background: #ffffff;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, .32);
+}
+.cover-art img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: .75rem;
 }
 .cover-countdown {
   margin-top: 1.15rem;
@@ -390,9 +407,9 @@ h3 { font: 600 clamp(1.22rem, 2vw, 1.55rem)/1.35 var(--serif); letter-spacing: -
 .section-heading { text-align: center; }
 .party { max-width: 820px; margin-inline: auto; padding-top: clamp(2.35rem, 5vw, 4.1rem); }
 .party h3 { text-align: center; margin-bottom: 1.5rem; }
-.party-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1rem, 3vw, 2rem); align-items: start; }
+.party-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1rem, 3vw, 2rem); align-items: stretch; }
 .party-grid .photo-link { padding: .6rem; border: 1px solid var(--line); border-radius: 1rem; background: var(--paper); }
-.party-grid img { border-radius: .55rem; }
+.party-grid img { aspect-ratio: 1 / 1; height: auto; object-fit: cover; object-position: center; border-radius: .55rem; }
 .archive { margin-top: clamp(3rem, 7vw, 5.5rem); padding-top: 2.15rem; border-top: 1px solid var(--line); }
 .album-filters {
   display: flex;

@@ -1004,6 +1004,16 @@ function setupInviteCover(bgmController) {
 
   document.body.classList.add("cover-locked");
 
+  if (wedding.coverArt?.src) {
+    const artWrap = byId("cover-art");
+    const artImg = byId("cover-art-img");
+    if (artWrap && artImg) {
+      artImg.src = wedding.coverArt.src;
+      artImg.alt = wedding.coverArt.alt || "";
+      artWrap.hidden = false;
+    }
+  }
+
   const previewBypass = new URLSearchParams(window.location.search).get("preview") === "1";
   const unlockAt = !previewBypass && wedding.openAt ? new Date(wedding.openAt) : null;
   const unlockMs = unlockAt && !Number.isNaN(unlockAt.getTime()) ? unlockAt.getTime() : 0;
